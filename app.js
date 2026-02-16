@@ -88,16 +88,6 @@ app.use((req,res,next)=>{
   next();
 });
 
-// app.get("/demouser", async (req,res)=>{
-//   let fakeUser = new User({
-//     email : "aryan@gmail.com",
-//     username : "aryan"
-//   });
-
-//   let regsiterUser = await User.register(fakeUser, "helloworldispass");
-//   res.send(regsiterUser);
-// });
-
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews" , reviewRouter);
 app.use("/", userRouter);
