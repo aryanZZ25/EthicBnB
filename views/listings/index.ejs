@@ -1,46 +1,161 @@
-    <% layout("layouts/boilerplate") %>
-<!-- <h3>All Listings</h3> -->
- <style>
-  #filters{
+<% layout("layouts/boilerplate") %>
+
+<style>
+  #filters {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.5rem 0.5rem 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .filter{
-    text-align: center;
-    margin-left: 2rem;
-    margin-top: 2rem;
-    opacity: 0.7;
-  }
-
-  .filter:hover{
-    opacity: 1;
-    cursor: pointer;
-  }
-
-  .filter p{
-    font-size: 0.8rem;
-  }
-
-  .tax-info{
+  #filters::-webkit-scrollbar {
     display: none;
   }
 
-  .tax-toggle{
-    border: 1px solid black;
+  .filter {
+    text-align: center;
+    padding: 0.6rem 1rem;
+    opacity: 0.7;
+    flex-shrink: 0;
+    border-bottom: 2px solid transparent;
+    transition: opacity 0.18s, border-color 0.18s;
+  }
+
+  .filter:hover {
+    opacity: 1;
+    cursor: pointer;
+    border-bottom: 2px solid #222;
+  }
+
+  .filter.active {
+    opacity: 1;
+    border-bottom: 2px solid #222;
+  }
+
+  .filter p {
+    font-size: 0.75rem;
+    margin: 0.3rem 0 0;
+    white-space: nowrap;
+  }
+
+  .filter i {
+    font-size: 1.2rem;
+  }
+
+  .tax-toggle {
+    border: 1px solid #ccc;
     border-radius: 1rem;
-    height: 3.5rem;
-    padding: 1rem;
-    margin-left: 5rem;
+    padding: 0.5rem 1rem;
+    margin-left: auto;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
+    white-space: nowrap;
+    font-size: 0.85rem;
   }
- </style>
 
+  .tax-info {
+    display: none;
+    font-style: italic;
+    color: #666;
+    font-size: 0.85rem;
+  }
+
+  .list-link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    margin-bottom: 1.5rem;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+  }
+
+  .card-img-top {
+    width: 100%;
+    height: 220px !important;
+    object-fit: cover;
+    border-radius: 12px;
+    transition: transform 0.35s ease;
+  }
+
+  .card:hover .card-img-top {
+    transform: scale(1.03);
+  }
+
+  .card-body {
+    padding: 0.65rem 0.25rem 0.25rem;
+  }
+
+  .card-text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  @media (max-width: 991px) {
+    .tax-toggle {
+      margin-left: 1rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #filters {
+      padding: 0.4rem 0.25rem 0;
+      gap: 0;
+    }
+
+    .filter {
+      padding: 0.5rem 0.75rem;
+    }
+
+    .filter i {
+      font-size: 1.1rem;
+    }
+
+    .filter p {
+      font-size: 0.68rem;
+    }
+
+    .tax-toggle {
+      margin: 0.5rem 0.5rem 0;
+      width: fit-content;
+      font-size: 0.8rem;
+    }
+
+    .card-img-top {
+      height: 180px !important;
+    }
+
+    .card-text {
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .filter {
+      padding: 0.4rem 0.6rem;
+    }
+
+    .card-img-top {
+      height: 160px !important;
+    }
+  }
+</style>
 
 <div id="filters">
-  <div class="filter">
+  <div class="filter active">
     <div><i class="fa-solid fa-fire"></i></div>
     <p>Trending</p>
   </div>
@@ -70,78 +185,66 @@
     <p>Amazing Pools</p>
   </div>
 
-   <div class="filter">
-    <div><i class="fa-solid fa-mountain"></i></div>
+  <div class="filter">
+    <div><i class="fa-solid fa-campground"></i></div>
     <p>Camping</p>
   </div>
 
   <div class="filter">
-    <div><i class="fa-solid fa-dungeon"></i></div>
+    <div><i class="fa-solid fa-wheat-awn"></i></div>
     <p>Farms</p>
   </div>
 
   <div class="filter">
-    <div><i class="fa-solid fa-person-swimming"></i></div>
-    <p>Arctic</p>
-  </div>
-
-  <div class="filter">
-    <div><i class="fa-solid fa-dungeon"></i></div>
-    <p>Farms</p>
-  </div>
-
-  <div class="filter">
-    <div><i class="fa-solid fa-person-swimming"></i></div>
+    <div><i class="fa-solid fa-snowflake"></i></div>
     <p>Arctic</p>
   </div>
 
   <div class="tax-toggle">
     <div class="form-check-reverse form-switch">
-    <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-   <label class="form-check-label" for="switchCheckDefault">Display Taxes</label>
-</div>
+      <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
+      <label class="form-check-label" for="switchCheckDefault">Display Taxes</label>
+    </div>
   </div>
 </div>
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
-  <% for (let listing of allListings) { %>
 
+<div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-2 g-3 mt-2">
+  <% for (let listing of allListings) { %>
     <div class="col">
       <a href="/listings/<%= listing._id %>" class="list-link">
         <div class="card">
-          <img 
-            src="<%= listing.image.url %>" 
-            class="card-img-top" 
-            alt="listing-img" 
-            style="height: 20rem;"
+          <img
+            src="<%= listing.image.url %>"
+            class="card-img-top"
+            alt="listing-img"
           >
-
-          <div class="card-img-overlay"></div>
-
           <div class="card-body">
             <p class="card-text">
               <b><%= listing.title %></b><br>
               &#x20B9;<%= listing.price.toLocaleString("en-IN") %> / night
-              <i class="tax-info"> &nbsp;+18% GST </i>
+              <i class="tax-info">&nbsp;+18% GST</i>
             </p>
           </div>
         </div>
       </a>
     </div>
-
   <% } %>
 </div>
 
 <script>
-  let taxSwitch = document.getElementById("switchCheckDefault");
-  taxSwitch.addEventListener("click", ()=>{
-    let taxInfo = document.getElementsByClassName("tax-info");
-    for(info of taxInfo){
-      if(info.style.display != "inline"){
-        info.style.display = "inline"
-
-      }else{
-        info.style.display = "none"
-      }
+  const taxSwitch = document.getElementById("switchCheckDefault");
+  taxSwitch.addEventListener("change", () => {
+    const taxInfoItems = document.getElementsByClassName("tax-info");
+    for (let info of taxInfoItems) {
+      info.style.display = taxSwitch.checked ? "inline" : "none";
     }
-  })
+  });
+
+  const filters = document.querySelectorAll(".filter");
+  filters.forEach(filter => {
+    filter.addEventListener("click", () => {
+      filters.forEach(f => f.classList.remove("active"));
+      filter.classList.add("active");
+    });
+  });
 </script>
