@@ -1,106 +1,113 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="mx-auto mt-4 pt-2" style="max-width: 640px;">
+<div class="eb-form-shell">
   <div class="mb-4 pb-3" style="border-bottom: 1px solid var(--eb-border);">
-    <h1 class="eb-serif fw-semibold mb-1" style="font-size: 2.2rem;">List your home</h1>
-    <p class="mb-0" style="color: var(--eb-muted); font-size: 0.92rem;">
+    <h1 class="eb-serif fw-semibold mb-1" style="font-size: clamp(1.85rem, 1.5rem + 1.2vw, 2.35rem);">List your home</h1>
+    <p class="mb-0" style="color: var(--eb-muted); font-size: var(--eb-text-sm);">
       Add your property details and cover photograph.
     </p>
   </div>
 
-  <form method="post" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
-    <div class="mb-3">
-      <label for="title" class="eb-label">Title</label>
+  <form method="post" action="/listings" novalidate class="needs-validation js-loading-form" enctype="multipart/form-data">
+    <div class="eb-float-field mb-3">
       <input
         id="title"
         name="listing[title]"
-        class="form-control eb-input"
-        placeholder="e.g., Sunlit Loft in Bandra"
+        class="form-control eb-float-input"
+        placeholder=" "
         required
       />
-      <div class="invalid-feedback">Please provide a title.</div>
+      <label for="title" class="eb-float-label">Residence title</label>
+      <div class="eb-field-error">Please provide a title for your stay.</div>
     </div>
 
-    <div class="mb-3">
-      <label for="description" class="eb-label">Description</label>
+    <div class="eb-float-field mb-3">
       <textarea
         id="description"
         name="listing[description]"
         rows="4"
-        class="form-control eb-input"
-        placeholder="Describe the space, surroundings, and atmosphere..."
+        class="form-control eb-float-input eb-float-input--textarea"
+        placeholder=" "
         required
       ></textarea>
-      <div class="invalid-feedback">Please write a short description.</div>
+      <label for="description" class="eb-float-label">Description &amp; atmosphere</label>
+      <div class="eb-field-error">Please write a short description.</div>
     </div>
 
     <div class="mb-3">
-      <label for="imageUpload" class="eb-label">Cover image</label>
-      <input id="imageUpload" name="listing[image]" class="form-control eb-input" type="file" accept="image/*" />
-      <img id="newImagePreview" class="d-none mt-3 w-100" style="max-height: 240px; object-fit: cover; border-radius: 12px; border: 1px solid var(--eb-border);" alt="Selected preview" />
+      <label for="imageUpload" class="eb-label d-block">Cover photograph</label>
+      <div class="eb-dropzone" data-dropzone="new">
+        <input
+          id="imageUpload"
+          name="listing[image]"
+          class="eb-dropzone-input"
+          type="file"
+          accept="image/*"
+        />
+        <div class="eb-dropzone-prompt">
+          <i class="fa-regular fa-image mb-2" style="font-size: 1.5rem; color: var(--eb-muted);" aria-hidden="true"></i>
+          <div class="fw-semibold" style="font-size: var(--eb-text-sm);">Drop a photograph here, or click to browse</div>
+          <div style="font-size: var(--eb-text-xs); color: var(--eb-muted);">PNG, JPG, or JPEG &middot; Uploaded to Cloudinary</div>
+        </div>
+        <img id="newImagePreview" class="eb-dropzone-preview d-none" alt="Selected cover preview" />
+        <div class="eb-dropzone-meta d-none" data-dropzone-meta>
+          <span data-dropzone-name></span>
+          <button type="button" class="eb-btn-outline" style="padding: 0.25rem 0.7rem; font-size: var(--eb-text-xs); position: relative; z-index: 2;" data-dropzone-clear>Remove</button>
+        </div>
+      </div>
     </div>
 
     <div class="row g-3 mb-3">
-      <div class="col-md-4">
-        <label for="price" class="eb-label">Price per night (INR)</label>
-        <div class="input-group">
-          <span class="input-group-text" style="background: var(--eb-tint); border: 1px solid var(--eb-border-strong); border-right: none; border-radius: 10px 0 0 10px;">&#x20B9;</span>
+      <div class="col-md-5">
+        <div class="eb-float-field">
+          <span class="eb-float-prefix" aria-hidden="true">&#x20B9;</span>
           <input
             id="price"
             name="listing[price]"
             type="number"
             min="0"
-            class="form-control eb-input"
-            style="border-radius: 0 10px 10px 0 !important;"
-            placeholder="4500"
+            class="form-control eb-float-input eb-float-input--prefix"
+            placeholder=" "
             required
           />
-          <div class="invalid-feedback">Enter a valid price.</div>
+          <label for="price" class="eb-float-label">Nightly rate (INR)</label>
+          <div class="eb-field-error">Enter a valid nightly rate.</div>
         </div>
       </div>
 
-      <div class="col-md-8">
-        <label for="country" class="eb-label">Country</label>
-        <input
-          id="country"
-          name="listing[country]"
-          class="form-control eb-input"
-          placeholder="India"
-          required
-        />
-        <div class="invalid-feedback">Please enter a country.</div>
+      <div class="col-md-7">
+        <div class="eb-float-field">
+          <input
+            id="country"
+            name="listing[country]"
+            class="form-control eb-float-input"
+            placeholder=" "
+            required
+          />
+          <label for="country" class="eb-float-label">Country</label>
+          <div class="eb-field-error">Please enter a country.</div>
+        </div>
       </div>
     </div>
 
-    <div class="mb-4">
-      <label for="location" class="eb-label">Location</label>
+    <div class="eb-float-field mb-4">
       <input
         id="location"
         name="listing[location]"
-        class="form-control eb-input"
-        placeholder="Mumbai, Maharashtra"
+        class="form-control eb-float-input"
+        placeholder=" "
         required
       />
-      <div class="invalid-feedback">Please enter the location.</div>
+      <label for="location" class="eb-float-label">City or region</label>
+      <div class="eb-field-error">Please enter the location.</div>
     </div>
 
     <div class="d-flex align-items-center justify-content-end gap-2 pt-3" style="border-top: 1px solid var(--eb-border);">
       <a href="/listings" class="eb-btn-outline">Cancel</a>
-      <button type="submit" class="eb-btn-primary">Publish listing</button>
+      <button type="submit" class="eb-btn-primary" data-loading-text="Publishing...">
+        <span class="eb-btn-spinner" aria-hidden="true"></span>
+        <span class="eb-btn-label">Publish listing</span>
+      </button>
     </div>
   </form>
 </div>
-
-<script>
-  document.getElementById('imageUpload')?.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    const preview = document.getElementById('newImagePreview');
-    if (!file || !preview) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      preview.src = ev.target.result;
-      preview.classList.remove('d-none');
-    };
-    reader.readAsDataURL(file);
-  });
-</script>

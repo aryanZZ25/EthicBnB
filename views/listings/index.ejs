@@ -1,324 +1,163 @@
 <% layout("layouts/boilerplate") %>
 
-<style>
-  /* Clean Category Strip */
-  .eb-category-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 0.9rem 0 0;
-    border-bottom: 1px solid var(--eb-border);
-  }
-
-  .eb-filters {
-    display: flex;
-    align-items: center;
-    gap: 1.75rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .eb-filters::-webkit-scrollbar {
-    display: none;
-  }
-
-  .eb-filter-tab {
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    padding: 0.55rem 0 0.75rem;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.38rem;
-    color: var(--eb-muted);
-    font-size: 0.76rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: color 0.16s ease, border-color 0.16s ease;
-  }
-
-  .eb-filter-tab i {
-    font-size: 1.05rem;
-  }
-
-  .eb-filter-tab:hover {
-    color: var(--eb-ink);
-    border-bottom-color: var(--eb-border-strong);
-  }
-
-  .eb-filter-tab.active {
-    color: var(--eb-ink);
-    border-bottom-color: var(--eb-ink);
-  }
-
-  .eb-toolbar-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding-bottom: 0.55rem;
-    flex-shrink: 0;
-  }
-
-  .eb-sort-select {
-    border: 1px solid var(--eb-border-strong);
-    background: var(--eb-surface);
-    color: var(--eb-ink);
-    border-radius: 10px;
-    padding: 0.48rem 0.85rem;
-    font-size: 0.82rem;
-    font-weight: 500;
-    outline: none;
-    cursor: pointer;
-  }
-
-  .eb-tax-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    border: 1px solid var(--eb-border-strong);
-    background: var(--eb-surface);
-    border-radius: 10px;
-    padding: 0.44rem 0.85rem;
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--eb-ink);
-    cursor: pointer;
-    user-select: none;
-    white-space: nowrap;
-  }
-
-  .eb-tax-toggle .form-check-input {
-    margin: 0;
-    cursor: pointer;
-  }
-
-  .eb-tax-toggle .form-check-input:checked {
-    background-color: var(--eb-ink);
-    border-color: var(--eb-ink);
-  }
-
-  /* Quiet Editorial Header */
-  .eb-section-intro {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.75rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .eb-section-title {
-    font-family: var(--eb-font-display);
-    font-size: clamp(1.75rem, 2.8vw, 2.3rem);
-    font-weight: 600;
-    color: var(--eb-ink);
-    margin: 0;
-    line-height: 1.1;
-  }
-
-  .eb-section-count {
-    font-size: 0.85rem;
-    color: var(--eb-muted);
-    font-weight: 500;
-  }
-
-  /* Photography-First Listing Grid */
-  .eb-listings-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2.1rem 1.4rem;
-  }
-
-  @media (max-width: 1199px) {
-    .eb-listings-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+<%
+  const optimizeImg = (rawUrl, width) => {
+    const fallback = `https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=${width}&q=75`;
+    if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+    if (rawUrl.includes('res.cloudinary.com') && rawUrl.includes('/upload/')) {
+      return rawUrl.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
     }
-  }
-
-  @media (max-width: 860px) {
-    .eb-listings-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    if (rawUrl.includes('images.unsplash.com') || rawUrl.includes('plus.unsplash.com')) {
+      const hasW = /[?&]w=\d+/.test(rawUrl);
+      const withW = hasW ? rawUrl.replace(/([?&])w=\d+/, `$1w=${width}`) : `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}w=${width}`;
+      return withW.replace(/([?&])q=\d+/, '$1q=75');
     }
-  }
+    return rawUrl;
+  };
+%>
 
-  @media (max-width: 540px) {
-    .eb-listings-grid {
-      grid-template-columns: 1fr;
-    }
-  }
+<!-- Editorial Hero & Search -->
+<section class="eb-hero" aria-labelledby="heroHeading">
+  <div class="eb-hero-inner">
+    <p class="eb-hero-eyebrow">EthicBnB &middot; Transparent Stays</p>
+    <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+      <h1 class="eb-hero-title" id="heroHeading">Stays for &ldquo;<%= searchQuery %>&rdquo;</h1>
+      <p class="eb-hero-sub">
+        Showing residences matching your search, with full nightly and GST pricing upfront.
+      </p>
+    <% } else { %>
+      <h1 class="eb-hero-title" id="heroHeading">Thoughtful stays, priced transparently.</h1>
+      <p class="eb-hero-sub">
+        Curated residences and quiet retreats around the world&mdash;explore nightly rates with GST clarity before you inquire.
+      </p>
+    <% } %>
 
-  .eb-card {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-  }
+    <form class="eb-hero-search" id="heroSearchForm" role="search" action="/listings" method="GET">
+      <div class="eb-search-field eb-search-field--where">
+        <label class="eb-field-label" for="heroWhereInput">Destination</label>
+        <input
+          id="heroWhereInput"
+          name="q"
+          type="search"
+          class="eb-field-input"
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+          placeholder="City, region, or residence name"
+          autocomplete="off"
+        />
+      </div>
 
-  .eb-card:hover {
-    color: inherit;
-  }
+      <div class="eb-search-field">
+        <span class="eb-field-label">Dates</span>
+        <div class="eb-date-pair">
+          <input
+            type="date"
+            id="heroCheckin"
+            class="eb-date-input"
+            aria-label="Check-in date"
+          />
+          <span class="eb-date-sep" aria-hidden="true">&rarr;</span>
+          <input
+            type="date"
+            id="heroCheckout"
+            class="eb-date-input"
+            aria-label="Check-out date"
+          />
+        </div>
+      </div>
 
-  .eb-card-media {
-    position: relative;
-    aspect-ratio: 1 / 0.9;
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--eb-tint);
-  }
+      <div class="eb-search-field" id="guestsFieldWrap">
+        <span class="eb-field-label">Guests</span>
+        <button
+          type="button"
+          class="eb-guests-trigger"
+          id="guestsTrigger"
+          aria-expanded="false"
+          aria-controls="guestsPopover"
+        >
+          <span id="guestsLabel">2 guests</span>
+          <i class="fa-solid fa-chevron-down" style="font-size: 0.68rem; color: var(--eb-muted);" aria-hidden="true"></i>
+        </button>
 
-  .eb-card-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+        <div class="eb-guests-popover" id="guestsPopover" role="dialog" aria-label="Select guests">
+          <div class="eb-stepper-row">
+            <div>
+              <div class="fw-semibold" style="font-size: var(--eb-text-sm);">Guests</div>
+              <div style="font-size: var(--eb-text-xs); color: var(--eb-muted);">Adults &amp; children</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="eb-step-circle" id="decGuestsBtn" aria-label="Decrease guests">&minus;</button>
+              <span id="guestsCountValue" class="fw-semibold" style="min-width: 1.4rem; text-align: center;" aria-live="polite">2</span>
+              <button type="button" class="eb-step-circle" id="incGuestsBtn" aria-label="Increase guests">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  .eb-card:hover .eb-card-media img {
-    transform: scale(1.035);
-  }
+      <button type="submit" class="eb-hero-search-btn" id="heroSearchSubmit">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <span>Search</span>
+      </button>
+    </form>
+  </div>
+</section>
 
-  .eb-heart-btn {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 2;
-    width: 32px;
-    height: 32px;
-    border: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.94);
-    font-size: 1.2rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
-    transition: transform 0.16s ease, color 0.16s ease;
-  }
-
-  .eb-heart-btn:hover {
-    transform: scale(1.12);
-  }
-
-  .eb-heart-btn.saved {
-    color: var(--eb-accent);
-    filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.75));
-  }
-
-  .eb-card-body {
-    padding-top: 0.78rem;
-  }
-
-  .eb-card-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .eb-card-location {
-    font-weight: 600;
-    font-size: 0.94rem;
-    color: var(--eb-ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .eb-card-rating {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.84rem;
-    font-weight: 500;
-    color: var(--eb-ink);
-    flex-shrink: 0;
-  }
-
-  .eb-card-title {
-    color: var(--eb-muted);
-    font-size: 0.88rem;
-    margin: 0.12rem 0 0.35rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .eb-card-price {
-    font-size: 0.92rem;
-    color: var(--eb-ink);
-  }
-
-  .eb-card-price strong {
-    font-weight: 600;
-  }
-
-  .eb-card-price span {
-    color: var(--eb-muted);
-    font-weight: 400;
-  }
-
-  .eb-empty-state {
-    text-align: center;
-    padding: 4.5rem 1.5rem;
-    border-top: 1px solid var(--eb-border);
-    margin-top: 1rem;
-  }
-
-  @media (max-width: 900px) {
-    .eb-category-bar {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.65rem;
-    }
-
-    .eb-toolbar-controls {
-      justify-content: space-between;
-      padding-bottom: 0.75rem;
-    }
-  }
-</style>
-
+<!-- Category Filter Scroller & Toolbar -->
 <div class="eb-category-bar">
-  <div class="eb-filters" id="filters">
-    <button type="button" class="eb-filter-tab active" data-filter="all">
-      <i class="fa-regular fa-compass"></i><span>All Stays</span>
-    </button>
-    <button type="button" class="eb-filter-tab" data-filter="city">
-      <i class="fa-solid fa-city"></i><span>Iconic Cities</span>
-    </button>
-    <button type="button" class="eb-filter-tab" data-filter="mountains">
-      <i class="fa-solid fa-mountain"></i><span>Mountains</span>
-    </button>
-    <button type="button" class="eb-filter-tab" data-filter="luxury">
-      <i class="fa-regular fa-gem"></i><span>Design Hotels</span>
-    </button>
-    <button type="button" class="eb-filter-tab" data-filter="farms">
-      <i class="fa-solid fa-seedling"></i><span>Countryside</span>
-    </button>
-    <button type="button" class="eb-filter-tab" data-filter="arctic">
-      <i class="fa-regular fa-snowflake"></i><span>Alpine</span>
-    </button>
-    <button type="button" class="eb-filter-tab" data-filter="saved">
-      <i class="fa-regular fa-heart"></i><span>Saved</span>
-    </button>
+  <div class="eb-chip-wrap" id="chipWrap">
+    <div class="eb-filters" id="filters" role="tablist" aria-label="Stay categories">
+      <span class="eb-chip-indicator" id="chipIndicator" aria-hidden="true"></span>
+      <button type="button" class="eb-filter-tab active" role="tab" aria-selected="true" data-filter="all">
+        <i class="fa-regular fa-compass" aria-hidden="true"></i><span>All Stays</span>
+      </button>
+      <button type="button" class="eb-filter-tab" role="tab" aria-selected="false" data-filter="coastal">
+        <i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i><span>Beach &amp; Coastal</span>
+      </button>
+      <button type="button" class="eb-filter-tab" role="tab" aria-selected="false" data-filter="city">
+        <i class="fa-solid fa-city" aria-hidden="true"></i><span>Iconic Cities</span>
+      </button>
+      <button type="button" class="eb-filter-tab" role="tab" aria-selected="false" data-filter="mountains">
+        <i class="fa-solid fa-mountain" aria-hidden="true"></i><span>Mountains &amp; Ski</span>
+      </button>
+      <button type="button" class="eb-filter-tab" role="tab" aria-selected="false" data-filter="villas">
+        <i class="fa-solid fa-landmark" aria-hidden="true"></i><span>Villas &amp; Estates</span>
+      </button>
+      <button type="button" class="eb-filter-tab" role="tab" aria-selected="false" data-filter="farms">
+        <i class="fa-solid fa-seedling" aria-hidden="true"></i><span>Countryside</span>
+      </button>
+      <button type="button" class="eb-filter-tab" role="tab" aria-selected="false" data-filter="saved">
+        <i class="fa-regular fa-heart" aria-hidden="true"></i><span>Saved</span>
+      </button>
+    </div>
   </div>
 
   <div class="eb-toolbar-controls">
-    <select id="sortSelect" class="eb-sort-select" aria-label="Sort listings">
-      <option value="featured">Featured</option>
-      <option value="price-asc">Price: Low to High</option>
-      <option value="price-desc">Price: High to Low</option>
-      <option value="rating-desc">Highest Rated</option>
-    </select>
+    <div class="eb-sort-menu" id="sortMenu">
+      <button
+        type="button"
+        class="eb-sort-trigger"
+        id="sortTrigger"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="sortListbox"
+      >
+        <span id="sortTriggerLabel">Sort: Featured</span>
+        <i class="fa-solid fa-chevron-down eb-sort-chevron" aria-hidden="true"></i>
+      </button>
+      <ul class="eb-sort-listbox" id="sortListbox" role="listbox" tabindex="-1" aria-label="Sort listings">
+        <li class="eb-sort-option" role="option" data-sort="featured" aria-selected="true">
+          <span>Featured</span><i class="fa-solid fa-check" aria-hidden="true"></i>
+        </li>
+        <li class="eb-sort-option" role="option" data-sort="price-asc" aria-selected="false">
+          <span>Price: Low to High</span><i class="fa-solid fa-check" aria-hidden="true"></i>
+        </li>
+        <li class="eb-sort-option" role="option" data-sort="price-desc" aria-selected="false">
+          <span>Price: High to Low</span><i class="fa-solid fa-check" aria-hidden="true"></i>
+        </li>
+        <li class="eb-sort-option" role="option" data-sort="rating-desc" aria-selected="false">
+          <span>Highest Rated</span><i class="fa-solid fa-check" aria-hidden="true"></i>
+        </li>
+      </ul>
+    </div>
 
     <label class="eb-tax-toggle" for="switchCheckDefault">
       <span>Display total incl. GST</span>
@@ -329,83 +168,144 @@
   </div>
 </div>
 
+<!-- Results Header -->
 <div class="eb-section-intro">
   <div>
-    <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
-      <h1 class="eb-section-title">Stays in "<%= searchQuery %>"</h1>
-    <% } else { %>
-      <h1 class="eb-section-title">Curated Stays</h1>
-    <% } %>
+    <h2 class="eb-section-title" id="sectionHeading">
+      <%= (typeof searchQuery !== 'undefined' && searchQuery) ? 'Matching Residences' : 'Curated Collection' %>
+    </h2>
   </div>
   <div class="d-flex align-items-center gap-3">
-    <span class="eb-section-count"><span id="visibleCountLabel"><%= allListings.length %></span> <%= allListings.length === 1 ? 'residence' : 'residences' %></span>
+    <span class="eb-section-count">
+      <span id="visibleCountLabel"><%= allListings.length %></span>
+      <span id="visibleUnitLabel"><%= allListings.length === 1 ? 'residence' : 'residences' %></span>
+      <span id="tripSummaryPill" class="ms-1" style="color: var(--eb-subtle);"></span>
+    </span>
     <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
-      <a href="/listings" class="eb-btn-outline" style="padding: 0.35rem 0.85rem; font-size: 0.8rem;">Clear</a>
+      <a href="/listings" class="eb-btn-outline js-show-skeletons" style="padding: 0.35rem 0.85rem; font-size: var(--eb-text-xs);">Clear search</a>
     <% } %>
   </div>
 </div>
 
+<!-- Skeleton Loader Grid (activated during navigation / slow loads) -->
+<div class="eb-skeleton-grid" id="listingsSkeletons" hidden aria-hidden="true">
+  <% for (let s = 0; s < 8; s++) { %>
+    <div>
+      <div class="eb-skel-box eb-skel-media"></div>
+      <div class="eb-skel-box eb-skel-line eb-skel-line--lg"></div>
+      <div class="eb-skel-box eb-skel-line eb-skel-line--md"></div>
+      <div class="eb-skel-box eb-skel-line eb-skel-line--sm"></div>
+    </div>
+  <% } %>
+</div>
+
+<!-- Listings Grid -->
 <div class="eb-listings-grid" id="listingsGrid">
   <% allListings.forEach((listing, idx) => { 
        const reviewList = Array.isArray(listing.reviews) ? listing.reviews : [];
-       const avgRating = reviewList.length > 0
-         ? (reviewList.reduce((acc, r) => acc + (r.rating || 0), 0) / reviewList.length).toFixed(1)
+       const reviewCount = reviewList.length;
+       const avgRating = reviewCount > 0
+         ? (reviewList.reduce((acc, r) => acc + (r.rating || 0), 0) / reviewCount).toFixed(1)
          : 0;
        const searchBlob = `${listing.title || ''} ${listing.location || ''} ${listing.country || ''} ${listing.description || ''} ${listing.category || ''}`.toLowerCase();
+       const rawImages = (Array.isArray(listing.images) && listing.images.length > 0)
+         ? listing.images
+         : [listing.image && listing.image.url ? listing.image : { url: '' }];
+       const slides = rawImages.filter(img => img && (img.url || rawImages.length === 1));
   %>
-    <a
-      href="/listings/<%= listing._id %>"
+    <article
       class="eb-card listing-card-item"
       data-id="<%= listing._id %>"
       data-index="<%= idx %>"
       data-price="<%= listing.price || 0 %>"
       data-rating="<%= avgRating %>"
+      data-reviews="<%= reviewCount %>"
       data-category="<%= (listing.category || '').toLowerCase() %>"
-      data-blob="<%= searchBlob.replace(/"/g, '&quot;') %>"
+      data-max-guests="<%= listing.maxGuests || 0 %>"
+      data-blob="<%= searchBlob %>"
     >
-      <div class="eb-card-media">
-        <img
-          src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80' %>"
-          alt="<%= listing.title %>"
-          loading="lazy"
-        />
+      <div class="eb-card-media is-loading" data-slide-index="0" data-slide-count="<%= slides.length %>">
+        <div class="eb-card-slides">
+          <% slides.forEach((imgObj, sIdx) => {
+               const rawUrl = imgObj && imgObj.url ? imgObj.url : '';
+               const src400 = optimizeImg(rawUrl, 480);
+               const src800 = optimizeImg(rawUrl, 800);
+               const src1200 = optimizeImg(rawUrl, 1200);
+          %>
+            <div class="eb-card-slide">
+              <img
+                src="<%= src800 %>"
+                srcset="<%= src400 %> 480w, <%= src800 %> 800w, <%= src1200 %> 1200w"
+                sizes="(max-width: 540px) 100vw, (max-width: 860px) 50vw, (max-width: 1199px) 33vw, 25vw"
+                alt="<%= listing.title %><%= slides.length > 1 ? ' — photo ' + (sIdx + 1) : '' %>"
+                loading="<%= idx < 4 && sIdx === 0 ? 'eager' : 'lazy' %>"
+                decoding="async"
+              />
+            </div>
+          <% }) %>
+        </div>
+
+        <a
+          href="/listings/<%= listing._id %>"
+          class="eb-card-media-link js-trip-link"
+          aria-label="View <%= listing.title %> in <%= listing.location %>"
+        ></a>
+
+        <% if (slides.length > 1) { %>
+          <button type="button" class="eb-carousel-btn eb-carousel-btn--prev" data-dir="-1" aria-label="Previous photo">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="eb-carousel-btn eb-carousel-btn--next" data-dir="1" aria-label="Next photo">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+          <div class="eb-carousel-dots" aria-hidden="true">
+            <% slides.forEach((_, dIdx) => { %>
+              <span class="eb-carousel-dot <%= dIdx === 0 ? 'is-active' : '' %>"></span>
+            <% }) %>
+          </div>
+        <% } %>
+
         <button
           type="button"
           class="eb-heart-btn"
           data-wishlist-id="<%= listing._id %>"
           aria-label="Save <%= listing.title %> to wishlist"
+          aria-pressed="false"
         >
-          <i class="fa-regular fa-heart"></i>
+          <i class="fa-regular fa-heart" aria-hidden="true"></i>
         </button>
       </div>
 
       <div class="eb-card-body">
-        <div class="eb-card-row">
-          <span class="eb-card-location">
-            <%= listing.location %><%= listing.country ? ', ' + listing.country : '' %>
-          </span>
-          <% if (reviewList.length > 0) { %>
-            <span class="eb-card-rating">
-              <i class="fa-solid fa-star" style="font-size: 0.72rem;"></i>
-              <span><%= avgRating %></span>
+        <a href="/listings/<%= listing._id %>" class="eb-card-title-link js-trip-link">
+          <div class="eb-card-row">
+            <span class="eb-card-location">
+              <%= listing.location %><%= listing.country ? ', ' + listing.country : '' %>
             </span>
-          <% } %>
-        </div>
+            <% if (reviewCount > 0) { %>
+              <span class="eb-card-rating" aria-label="Rated <%= avgRating %> out of 5 from <%= reviewCount %> <%= reviewCount === 1 ? 'review' : 'reviews' %>">
+                <i class="fa-solid fa-star" style="font-size: 0.7rem;" aria-hidden="true"></i>
+                <span><%= avgRating %></span>
+                <span class="eb-card-review-count">(<%= reviewCount %>)</span>
+              </span>
+            <% } %>
+          </div>
 
-        <p class="eb-card-title"><%= listing.title %></p>
+          <p class="eb-card-title"><%= listing.title %></p>
 
-        <div class="eb-card-price">
-          <strong class="price-amount" data-base-price="<%= listing.price || 0 %>">&#x20B9;<%= (listing.price || 0).toLocaleString("en-IN") %></strong>
-          <span class="price-suffix">night</span>
-        </div>
+          <div class="eb-card-price">
+            <strong class="price-amount" data-base-price="<%= listing.price || 0 %>">&#x20B9;<%= (listing.price || 0).toLocaleString("en-IN") %></strong>
+            <span class="price-suffix">night</span>
+          </div>
+        </a>
       </div>
-    </a>
+    </article>
   <% }) %>
 </div>
 
-<div class="eb-empty-state <%= allListings.length === 0 ? '' : 'd-none' %>" id="emptyState">
+<div class="eb-empty-state <%= allListings.length === 0 ? '' : 'd-none' %>" id="emptyState" <%= allListings.length === 0 ? '' : 'hidden' %>>
   <h2 class="eb-serif fw-semibold mb-2" style="font-size: 1.9rem;">No matching residences</h2>
-  <p class="mb-3" style="color: var(--eb-muted); font-size: 0.92rem;">
+  <p class="mb-3" style="color: var(--eb-muted); font-size: var(--eb-text-sm);">
     Adjust your category filter or clear your search to view all stays.
   </p>
   <button type="button" class="eb-btn-outline" id="resetFiltersBtn">Reset filters</button>
@@ -414,6 +314,10 @@
 <script>
   (() => {
     const WISHLIST_KEY = 'ethicbnb_wishlist';
+    const TRIP_KEY = 'ethicbnb_trip';
+    const serverQuery = <%- JSON.stringify(typeof searchQuery !== 'undefined' ? searchQuery : '').replace(/</g, '\\u003c') %>;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const getWishlist = () => {
       try {
         return new Set(JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]'));
@@ -421,27 +325,113 @@
         return new Set();
       }
     };
-    const saveWishlist = (set) => {
-      localStorage.setItem(WISHLIST_KEY, JSON.stringify([...set]));
-    };
+    const saveWishlist = (set) => localStorage.setItem(WISHLIST_KEY, JSON.stringify([...set]));
 
     const wishlist = getWishlist();
     const cards = Array.from(document.querySelectorAll('.listing-card-item'));
     const grid = document.getElementById('listingsGrid');
+    const skeletons = document.getElementById('listingsSkeletons');
     const emptyState = document.getElementById('emptyState');
     const visibleCountLabel = document.getElementById('visibleCountLabel');
+    const visibleUnitLabel = document.getElementById('visibleUnitLabel');
+    const tripSummaryPill = document.getElementById('tripSummaryPill');
     const taxSwitch = document.getElementById('switchCheckDefault');
-    const sortSelect = document.getElementById('sortSelect');
-    const filterButtons = document.querySelectorAll('.eb-filter-tab');
     const resetFiltersBtn = document.getElementById('resetFiltersBtn');
 
     let activeFilter = 'all';
+    let currentSort = 'featured';
+    let guestCount = 2;
+    let selectedNights = null;
 
+    // ---------- Show Skeletons During Slow Navigation ----------
+    const showSkeletonGrid = () => {
+      if (!skeletons || !grid) return;
+      grid.hidden = true;
+      if (emptyState) emptyState.hidden = true;
+      skeletons.hidden = false;
+    };
+
+    document.querySelectorAll('.js-show-skeletons').forEach(el => {
+      el.addEventListener('click', showSkeletonGrid);
+    });
+    document.getElementById('heroSearchForm')?.addEventListener('submit', (e) => {
+      const qVal = (whereInput?.value || '').trim();
+      if (!qVal && !serverQuery) {
+        e.preventDefault();
+        applyFiltersAndSort();
+        document.getElementById('sectionHeading')?.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'start'
+        });
+        return;
+      }
+      showSkeletonGrid();
+    });
+
+    // ---------- Blur-up / Shimmer Image Loaders ----------
+    document.querySelectorAll('.eb-card-media').forEach(media => {
+      const firstImg = media.querySelector('img');
+      if (!firstImg) {
+        media.classList.remove('is-loading');
+        return;
+      }
+      const markLoaded = (img) => {
+        img.classList.add('is-loaded');
+        if (img === firstImg) media.classList.remove('is-loading');
+      };
+      media.querySelectorAll('img').forEach(img => {
+        if (img.complete && img.naturalWidth > 0) {
+          markLoaded(img);
+        } else {
+          img.addEventListener('load', () => markLoaded(img), { once: true });
+          img.addEventListener('error', () => markLoaded(img), { once: true });
+        }
+      });
+    });
+
+    // ---------- Card Carousels (when multiple images exist) ----------
+    const updateSlide = (media, nextIdx) => {
+      const count = Number(media.dataset.slideCount || 1);
+      if (count <= 1) return;
+      const wrapped = (nextIdx + count) % count;
+      media.dataset.slideIndex = wrapped;
+      const track = media.querySelector('.eb-card-slides');
+      if (track) track.style.transform = `translate3d(-${wrapped * 100}%, 0, 0)`;
+      media.querySelectorAll('.eb-carousel-dot').forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === wrapped);
+      });
+    };
+
+    document.querySelectorAll('.eb-card-media').forEach(media => {
+      media.querySelectorAll('.eb-carousel-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const cur = Number(media.dataset.slideIndex || 0);
+          updateSlide(media, cur + Number(btn.dataset.dir || 1));
+        });
+      });
+
+      let startX = 0;
+      media.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+      media.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 36) {
+          const cur = Number(media.dataset.slideIndex || 0);
+          updateSlide(media, cur + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+    });
+
+    // ---------- Wishlist Heart Micro-Animation ----------
     document.querySelectorAll('.eb-heart-btn').forEach(btn => {
       const id = btn.dataset.wishlistId;
       const syncIcon = () => {
         const saved = wishlist.has(id);
         btn.classList.toggle('saved', saved);
+        btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
         const icon = btn.querySelector('i');
         icon.classList.toggle('fa-solid', saved);
         icon.classList.toggle('fa-regular', !saved);
@@ -460,80 +450,404 @@
         }
         saveWishlist(wishlist);
         syncIcon();
+
+        if (!prefersReducedMotion) {
+          btn.classList.remove('is-popping');
+          void btn.offsetWidth;
+          btn.classList.add('is-popping');
+        }
         if (activeFilter === 'saved') applyFiltersAndSort();
       });
     });
+
+    // ---------- Animated GST Price Toggle ----------
+    const animatePrice = (el, fromVal, toVal) => {
+      if (prefersReducedMotion || fromVal === toVal) {
+        el.textContent = '₹' + toVal.toLocaleString('en-IN');
+        return;
+      }
+      const duration = 220;
+      const start = performance.now();
+      el.classList.add('is-updating');
+      const tick = (now) => {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = Math.round(fromVal + (toVal - fromVal) * eased);
+        el.textContent = '₹' + current.toLocaleString('en-IN');
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          el.classList.remove('is-updating');
+        }
+      };
+      requestAnimationFrame(tick);
+    };
 
     const updatePrices = () => {
       const withTax = taxSwitch.checked;
       document.querySelectorAll('.price-amount').forEach(el => {
         const base = Number(el.dataset.basePrice || 0);
-        const finalPrice = withTax ? Math.round(base * 1.18) : base;
-        el.textContent = '₹' + finalPrice.toLocaleString('en-IN');
+        const target = withTax ? Math.round(base * 1.18) : base;
+        const current = Number(el.textContent.replace(/[^\d]/g, '')) || base;
+        animatePrice(el, current, target);
       });
       document.querySelectorAll('.price-suffix').forEach(el => {
         el.textContent = withTax ? 'night incl. GST' : 'night';
       });
     };
-    taxSwitch.addEventListener('change', updatePrices);
+    taxSwitch?.addEventListener('change', updatePrices);
 
+    // ---------- Hero Search: Destination, Dates, Guests ----------
+    const whereInput = document.getElementById('heroWhereInput');
+    const navSearchInput = document.getElementById('navSearchInput');
+    const checkinInput = document.getElementById('heroCheckin');
+    const checkoutInput = document.getElementById('heroCheckout');
+    const guestsTrigger = document.getElementById('guestsTrigger');
+    const guestsPopover = document.getElementById('guestsPopover');
+    const guestsLabel = document.getElementById('guestsLabel');
+    const guestsCountValue = document.getElementById('guestsCountValue');
+    const decGuestsBtn = document.getElementById('decGuestsBtn');
+    const incGuestsBtn = document.getElementById('incGuestsBtn');
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (checkinInput) checkinInput.min = todayStr;
+    if (checkoutInput) checkoutInput.min = todayStr;
+
+    const syncTripState = () => {
+      let nights = null;
+      if (checkinInput?.value && checkoutInput?.value) {
+        const diff = (new Date(checkoutInput.value) - new Date(checkinInput.value)) / 86400000;
+        if (diff >= 1 && diff <= 60) nights = Math.round(diff);
+      }
+      selectedNights = nights;
+      sessionStorage.setItem(TRIP_KEY, JSON.stringify({
+        checkin: checkinInput?.value || '',
+        checkout: checkoutInput?.value || '',
+        guests: guestCount,
+        nights
+      }));
+
+      if (tripSummaryPill) {
+        const parts = [];
+        if (nights) parts.push(`${nights} ${nights === 1 ? 'night' : 'nights'}`);
+        if (guestCount > 1) parts.push(`${guestCount} guests`);
+        tripSummaryPill.textContent = parts.length ? `· ${parts.join(' · ')}` : '';
+      }
+
+      document.querySelectorAll('.js-trip-link').forEach(link => {
+        const baseHref = link.getAttribute('href').split('?')[0];
+        if (nights) {
+          link.setAttribute('href', `${baseHref}?nights=${nights}&guests=${guestCount}`);
+        } else {
+          link.setAttribute('href', baseHref);
+        }
+      });
+    };
+
+    try {
+      const savedTrip = JSON.parse(sessionStorage.getItem(TRIP_KEY) || '{}');
+      if (savedTrip.guests >= 1 && savedTrip.guests <= 12) guestCount = savedTrip.guests;
+      if (savedTrip.checkin && checkinInput && savedTrip.checkin >= todayStr) checkinInput.value = savedTrip.checkin;
+      if (savedTrip.checkout && checkoutInput && savedTrip.checkout > (checkinInput?.value || todayStr)) {
+        checkoutInput.value = savedTrip.checkout;
+      }
+    } catch {}
+
+    const syncGuestsUI = () => {
+      if (guestsLabel) guestsLabel.textContent = `${guestCount} ${guestCount === 1 ? 'guest' : 'guests'}`;
+      if (guestsCountValue) guestsCountValue.textContent = guestCount;
+      if (decGuestsBtn) decGuestsBtn.disabled = guestCount <= 1;
+      if (incGuestsBtn) incGuestsBtn.disabled = guestCount >= 12;
+      syncTripState();
+    };
+    syncGuestsUI();
+
+    const toggleGuestsPopover = (force) => {
+      if (!guestsPopover || !guestsTrigger) return;
+      const open = typeof force === 'boolean' ? force : !guestsPopover.classList.contains('is-open');
+      guestsPopover.classList.toggle('is-open', open);
+      guestsTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    guestsTrigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleGuestsPopover();
+    });
+    guestsPopover?.addEventListener('click', (e) => e.stopPropagation());
+    decGuestsBtn?.addEventListener('click', () => {
+      if (guestCount > 1) {
+        guestCount--;
+        syncGuestsUI();
+        applyFiltersAndSort();
+      }
+    });
+    incGuestsBtn?.addEventListener('click', () => {
+      if (guestCount < 12) {
+        guestCount++;
+        syncGuestsUI();
+        applyFiltersAndSort();
+      }
+    });
+
+    checkinInput?.addEventListener('change', () => {
+      if (checkinInput.value && checkoutInput) {
+        const nextDay = new Date(checkinInput.value);
+        nextDay.setDate(nextDay.getDate() + 1);
+        const minOut = nextDay.toISOString().split('T')[0];
+        checkoutInput.min = minOut;
+        if (!checkoutInput.value || checkoutInput.value < minOut) {
+          checkoutInput.value = minOut;
+        }
+      }
+      syncTripState();
+    });
+    checkoutInput?.addEventListener('change', syncTripState);
+
+    if (whereInput) {
+      whereInput.addEventListener('input', () => {
+        if (navSearchInput) navSearchInput.value = whereInput.value;
+        if (!serverQuery) applyFiltersAndSort();
+      });
+    }
+
+    // ---------- Category Scroller: Sliding Indicator + Edge Fades ----------
+    const chipWrap = document.getElementById('chipWrap');
+    const filtersTrack = document.getElementById('filters');
+    const chipIndicator = document.getElementById('chipIndicator');
+    const filterButtons = Array.from(document.querySelectorAll('.eb-filter-tab'));
+
+    const updateChipFades = () => {
+      if (!chipWrap || !filtersTrack) return;
+      const maxScroll = filtersTrack.scrollWidth - filtersTrack.clientWidth;
+      chipWrap.classList.toggle('is-fade-left', filtersTrack.scrollLeft > 8);
+      chipWrap.classList.toggle('is-fade-right', maxScroll > 8 && filtersTrack.scrollLeft < maxScroll - 8);
+    };
+
+    const moveChipIndicator = (activeBtn) => {
+      if (!chipIndicator || !activeBtn) return;
+      chipIndicator.style.width = `${activeBtn.offsetWidth}px`;
+      chipIndicator.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    };
+
+    filtersTrack?.addEventListener('scroll', updateChipFades, { passive: true });
+    window.addEventListener('resize', () => {
+      updateChipFades();
+      moveChipIndicator(document.querySelector('.eb-filter-tab.active'));
+    }, { passive: true });
+
+    // ---------- Custom Accessible Sort Dropdown ----------
+    const sortMenu = document.getElementById('sortMenu');
+    const sortTrigger = document.getElementById('sortTrigger');
+    const sortTriggerLabel = document.getElementById('sortTriggerLabel');
+    const sortListbox = document.getElementById('sortListbox');
+    const sortOptions = Array.from(document.querySelectorAll('.eb-sort-option'));
+    let focusedOptionIdx = 0;
+
+    const closeSortMenu = (restoreFocus = false) => {
+      if (!sortMenu || !sortTrigger) return;
+      sortMenu.classList.remove('is-open');
+      sortTrigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) sortTrigger.focus();
+    };
+
+    const openSortMenu = () => {
+      if (!sortMenu || !sortTrigger) return;
+      sortMenu.classList.add('is-open');
+      sortTrigger.setAttribute('aria-expanded', 'true');
+      focusedOptionIdx = Math.max(0, sortOptions.findIndex(o => o.dataset.sort === currentSort));
+      sortOptions.forEach((o, i) => o.classList.toggle('is-focused', i === focusedOptionIdx));
+      sortListbox?.focus();
+    };
+
+    const selectSortOption = (opt) => {
+      if (!opt) return;
+      currentSort = opt.dataset.sort;
+      sortOptions.forEach(o => o.setAttribute('aria-selected', o === opt ? 'true' : 'false'));
+      if (sortTriggerLabel) sortTriggerLabel.textContent = `Sort: ${opt.querySelector('span').textContent}`;
+      closeSortMenu(true);
+      applyFiltersAndSort();
+    };
+
+    sortTrigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sortMenu.classList.contains('is-open') ? closeSortMenu() : openSortMenu();
+    });
+
+    sortOptions.forEach((opt, i) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        focusedOptionIdx = i;
+        selectSortOption(opt);
+      });
+    });
+
+    sortListbox?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        focusedOptionIdx = (focusedOptionIdx + 1) % sortOptions.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        focusedOptionIdx = (focusedOptionIdx - 1 + sortOptions.length) % sortOptions.length;
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        focusedOptionIdx = 0;
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        focusedOptionIdx = sortOptions.length - 1;
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectSortOption(sortOptions[focusedOptionIdx]);
+        return;
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSortMenu(true);
+        return;
+      }
+      sortOptions.forEach((o, i) => o.classList.toggle('is-focused', i === focusedOptionIdx));
+    });
+
+    document.addEventListener('click', () => {
+      toggleGuestsPopover(false);
+      closeSortMenu(false);
+    });
+
+    // ---------- Filtering & Sorting ----------
     const matchesCategory = (card, filter) => {
       if (filter === 'all') return true;
       if (filter === 'saved') return wishlist.has(card.dataset.id);
       const cat = card.dataset.category || '';
       const blob = card.dataset.blob || '';
+      if (filter === 'mountains' && (cat === 'mountains' || cat === 'arctic')) return true;
       if (cat === filter) return true;
+
       const keywords = {
-        city: ['mumbai', 'berlin', 'city', 'urban', 'downtown', 'paris', 'london', 'tokyo', 'york'],
-        mountains: ['mountain', 'alpine', 'hill', 'courchevel', 'alps', 'valley', 'peak', 'manali', 'shimla'],
-        luxury: ['hotel', 'marriott', 'mariott', 'fairmount', 'fairmont', 'kempinski', 'aman', 'resort', 'villa', 'palace', 'suite'],
-        farms: ['farm', 'eco', 'cabin', 'cottage', 'nature', 'retreat', 'garden', 'forest'],
-        arctic: ['arctic', 'snow', 'ski', 'courchevel', 'glacier', 'iceland', 'winter']
+        coastal: ['beach', 'beachfront', 'island', 'malibu', 'cancun', 'bali', 'phuket', 'mykonos', 'maldives', 'greece', 'ocean', 'coast'],
+        city: ['mumbai', 'berlin', 'city', 'urban', 'downtown', 'new york', 'amsterdam', 'boston', 'miami', 'tokyo', 'charleston', 'loft', 'brownstone'],
+        mountains: ['mountain', 'alpine', 'ski', 'chalet', 'aspen', 'verbier', 'banff', 'courchevel', 'tahoe', 'alps', 'peak', 'manali', 'shimla', 'montana'],
+        villas: ['villa', 'castle', 'palace', 'oasis', 'estate', 'marriott', 'mariott', 'fairmont', 'fairmount', 'kempinski', 'aman', 'resort', 'penthouse', 'tuscany', 'dubai'],
+        farms: ['farm', 'eco', 'treehouse', 'cottage', 'cotswolds', 'safari', 'serengeti', 'nature', 'forest', 'countryside', 'costa rica']
       };
       return (keywords[filter] || []).some(kw => blob.includes(kw));
     };
 
-    const applyFiltersAndSort = () => {
-      const sortMode = sortSelect.value;
+    const matchesSearchAndGuests = (card) => {
+      const liveText = !serverQuery ? (whereInput?.value || '').trim().toLowerCase() : '';
+      if (liveText) {
+        const blob = card.dataset.blob || '';
+        if (!blob.includes(liveText)) return false;
+      }
+      const maxGuests = Number(card.dataset.maxGuests || 0);
+      if (maxGuests > 0 && guestCount > maxGuests) return false;
+      return true;
+    };
+
+    const applyFiltersAndSort = (revealImmediate = true) => {
       const sorted = [...cards].sort((a, b) => {
-        if (sortMode === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
-        if (sortMode === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
-        if (sortMode === 'rating-desc') return Number(b.dataset.rating) - Number(a.dataset.rating);
+        if (currentSort === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+        if (currentSort === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+        if (currentSort === 'rating-desc') {
+          const rDiff = Number(b.dataset.rating) - Number(a.dataset.rating);
+          return rDiff !== 0 ? rDiff : Number(b.dataset.reviews) - Number(a.dataset.reviews);
+        }
         return Number(a.dataset.index) - Number(b.dataset.index);
       });
 
       let visibleCount = 0;
       sorted.forEach(card => {
         grid.appendChild(card);
-        const show = matchesCategory(card, activeFilter);
+        const show = matchesCategory(card, activeFilter) && matchesSearchAndGuests(card);
         card.style.display = show ? 'flex' : 'none';
-        if (show) visibleCount++;
+        if (show) {
+          if (revealImmediate) {
+            card.classList.remove('eb-reveal-pending');
+            card.classList.add('eb-reveal-in');
+          }
+          visibleCount++;
+        }
       });
 
       if (visibleCountLabel) visibleCountLabel.textContent = visibleCount;
-      emptyState.classList.toggle('d-none', visibleCount > 0);
+      if (visibleUnitLabel) visibleUnitLabel.textContent = visibleCount === 1 ? 'residence' : 'residences';
+      const hasResults = visibleCount > 0;
+      emptyState.hidden = hasResults;
+      emptyState.classList.toggle('d-none', hasResults);
     };
 
     filterButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        filterButtons.forEach(b => b.classList.remove('active'));
+        filterButtons.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         activeFilter = btn.dataset.filter;
+        moveChipIndicator(btn);
+        btn.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
         applyFiltersAndSort();
       });
     });
 
-    sortSelect.addEventListener('change', applyFiltersAndSort);
-
     resetFiltersBtn?.addEventListener('click', () => {
       if (window.location.search) {
+        showSkeletonGrid();
         window.location.href = '/listings';
         return;
       }
       activeFilter = 'all';
-      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
-      sortSelect.value = 'featured';
+      if (whereInput) whereInput.value = '';
+      if (navSearchInput) navSearchInput.value = '';
+      filterButtons.forEach(b => {
+        const isAll = b.dataset.filter === 'all';
+        b.classList.toggle('active', isAll);
+        b.setAttribute('aria-selected', isAll ? 'true' : 'false');
+      });
+      moveChipIndicator(filterButtons[0]);
+      currentSort = 'featured';
+      sortOptions.forEach(o => o.setAttribute('aria-selected', o.dataset.sort === 'featured' ? 'true' : 'false'));
+      if (sortTriggerLabel) sortTriggerLabel.textContent = 'Sort: Featured';
       applyFiltersAndSort();
     });
+
+    // ---------- Initial Sync ----------
+    const initUI = () => {
+      if (skeletons) skeletons.hidden = true;
+      if (grid) grid.hidden = false;
+      applyFiltersAndSort(false);
+      updateChipFades();
+      moveChipIndicator(document.querySelector('.eb-filter-tab.active'));
+    };
+
+    initUI();
+    window.addEventListener('pageshow', () => initUI());
+
+    // ---------- Staggered Fade-Up Reveal with IntersectionObserver ----------
+    if (!prefersReducedMotion && 'IntersectionObserver' in window && cards.length > 0) {
+      let revealBatch = 0;
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const card = entry.target;
+          card.style.transitionDelay = `${Math.min(revealBatch * 40, 240)}ms`;
+          revealBatch++;
+          requestAnimationFrame(() => {
+            card.classList.remove('eb-reveal-pending');
+            card.classList.add('eb-reveal-in');
+          });
+          setTimeout(() => { card.style.transitionDelay = ''; }, 420);
+          observer.unobserve(card);
+        });
+        revealBatch = 0;
+      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+      cards.forEach(card => {
+        if (card.style.display === 'none') return;
+        const rect = card.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.92) {
+          card.classList.add('eb-reveal-pending');
+        }
+        observer.observe(card);
+      });
+    }
   })();
 </script>

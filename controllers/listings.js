@@ -3,7 +3,8 @@ const Listing = require("../models/listing");
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 module.exports.index = async (req, res) => {
-  const q = (req.query.q || "").trim();
+  const rawQ = Array.isArray(req.query.q) ? req.query.q[0] : req.query.q;
+  const q = String(rawQ || "").trim();
   const query = {};
   if (q) {
     const regex = new RegExp(escapeRegex(q), "i");

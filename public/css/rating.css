@@ -89,7 +89,9 @@
 }
 
 .starability-slot > input:focus + label {
-  outline: 1px dotted #999;
+  outline: 2px solid var(--eb-accent, #a64130);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .starability-slot .starability-focus-ring {

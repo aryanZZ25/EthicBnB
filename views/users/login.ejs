@@ -1,72 +1,53 @@
 <% layout("layouts/boilerplate") %>
 
-<style>
-  .eb-auth-card {
-    max-width: 430px;
-    margin: 3.5rem auto 0;
-    background: var(--eb-surface);
-    border: 1px solid var(--eb-border);
-    border-radius: 16px;
-    padding: clamp(1.75rem, 4vw, 2.5rem);
-  }
-
-  .eb-pass-wrap {
-    position: relative;
-  }
-
-  .eb-pass-toggle {
-    position: absolute;
-    right: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: var(--eb-muted);
-    cursor: pointer;
-    padding: 0.25rem;
-  }
-</style>
-
 <div class="eb-auth-card">
   <h1 class="eb-serif fw-semibold mb-1" style="font-size: 2.15rem;">Welcome back</h1>
-  <p class="mb-4" style="color: var(--eb-muted); font-size: 0.9rem;">
+  <p class="mb-4" style="color: var(--eb-muted); font-size: var(--eb-text-sm);">
     Log in to your EthicBnB account.
   </p>
 
-  <form action="/login" method="post" novalidate class="needs-validation">
-    <div class="mb-3">
-      <label for="username" class="eb-label">Username</label>
-      <input name="username" id="username" class="form-control eb-input" required />
-      <div class="invalid-feedback">Please enter your username.</div>
+  <form action="/login" method="post" novalidate class="needs-validation js-loading-form">
+    <div class="eb-float-field mb-3">
+      <input
+        name="username"
+        id="username"
+        class="form-control eb-float-input"
+        placeholder=" "
+        autocomplete="username"
+        required
+      />
+      <label for="username" class="eb-float-label">Username</label>
+      <div class="eb-field-error">Please enter your username.</div>
     </div>
 
-    <div class="mb-4">
-      <label for="password" class="eb-label">Password</label>
+    <div class="eb-float-field mb-4">
       <div class="eb-pass-wrap">
-        <input name="password" id="password" type="password" class="form-control eb-input" style="padding-right: 2.5rem !important;" required />
-        <button type="button" class="eb-pass-toggle" id="toggleLoginPass" aria-label="Toggle password visibility">
-          <i class="fa-regular fa-eye"></i>
+        <input
+          name="password"
+          id="password"
+          type="password"
+          class="form-control eb-float-input"
+          style="padding-right: 2.75rem !important;"
+          placeholder=" "
+          autocomplete="current-password"
+          required
+        />
+        <label for="password" class="eb-float-label">Password</label>
+        <button type="button" class="eb-pass-toggle" data-toggle-pass="password" aria-label="Toggle password visibility">
+          <i class="fa-regular fa-eye" aria-hidden="true"></i>
         </button>
       </div>
-      <div class="invalid-feedback">Please enter your password.</div>
+      <div class="eb-field-error">Please enter your password.</div>
     </div>
 
-    <button class="eb-btn-primary w-100 mb-3" type="submit">Log in</button>
+    <button class="eb-btn-primary w-100 mb-3" type="submit" data-loading-text="Logging in...">
+      <span class="eb-btn-spinner" aria-hidden="true"></span>
+      <span class="eb-btn-label">Log in</span>
+    </button>
 
-    <p class="text-center mb-0" style="font-size: 0.86rem; color: var(--eb-muted);">
+    <p class="text-center mb-0" style="font-size: var(--eb-text-xs); color: var(--eb-muted);">
       New to EthicBnB?
       <a href="/signup" class="fw-semibold" style="color: var(--eb-ink);">Create an account</a>
     </p>
   </form>
 </div>
-
-<script>
-  document.getElementById('toggleLoginPass')?.addEventListener('click', function () {
-    const inp = document.getElementById('password');
-    const icon = this.querySelector('i');
-    const isHidden = inp.type === 'password';
-    inp.type = isHidden ? 'text' : 'password';
-    icon.classList.toggle('fa-eye', !isHidden);
-    icon.classList.toggle('fa-eye-slash', isHidden);
-  });
-</script>

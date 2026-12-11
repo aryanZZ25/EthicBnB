@@ -1,55 +1,74 @@
-<nav class="navbar navbar-expand-lg eb-navbar sticky-top">
-  <div class="container-xl eb-container">
-    <a class="eb-brand" href="/listings">
-      <span class="eb-brand-text">EthicBnB</span>
-      <span class="eb-brand-dot" aria-hidden="true"></span>
-    </a>
+<header class="eb-header sticky-top">
+  <nav class="navbar navbar-expand-lg eb-navbar" id="ebNavbar" aria-label="Primary navigation">
+    <div class="container-xl eb-container">
+      <a class="eb-brand" href="/listings" aria-label="EthicBnB home">
+        <span class="eb-brand-mark" aria-hidden="true"></span>
+        <span class="eb-brand-text">EthicBnB</span>
+      </a>
 
-    <button
-      class="navbar-toggler border-0 shadow-none"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarMain"
-      aria-controls="navbarMain"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
+      <button
+        class="navbar-toggler eb-nav-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarMain"
+        aria-controls="navbarMain"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="eb-toggler-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
 
-    <div class="collapse navbar-collapse eb-navbar-collapse" id="navbarMain">
-      <form class="eb-search-pill mx-lg-auto my-2 my-lg-0" role="search" action="/listings" method="GET">
-        <input
-          class="eb-search-input"
-          type="search"
-          name="q"
-          id="navSearchInput"
-          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
-          placeholder="Search destinations or stays"
-          aria-label="Search destinations"
-        />
-        <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
-          <a href="/listings" class="eb-search-clear" title="Clear search" aria-label="Clear search">
-            <i class="fa-solid fa-xmark"></i>
-          </a>
-        <% } %>
-        <button class="eb-search-btn" type="submit" aria-label="Search">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-      </form>
+      <div class="collapse navbar-collapse eb-navbar-collapse" id="navbarMain">
+        <form class="eb-search-pill mx-lg-auto my-2 my-lg-0" role="search" action="/listings" method="GET">
+          <input
+            class="eb-search-input"
+            type="search"
+            name="q"
+            id="navSearchInput"
+            value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+            placeholder="Search destinations or stays"
+            aria-label="Search destinations or stays"
+          />
+          <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+            <a href="/listings" class="eb-search-clear" title="Clear search" aria-label="Clear search">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </a>
+          <% } %>
+          <button class="eb-search-btn" type="submit" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </button>
+        </form>
 
-      <div class="navbar-nav ms-lg-auto align-items-lg-center gap-1">
-        <a class="nav-link eb-nav-link" href="/listings">Explore</a>
-        <a class="nav-link eb-nav-link" href="/listings/new">List your home</a>
+        <div class="navbar-nav ms-lg-auto align-items-lg-center gap-1">
+          <a class="nav-link eb-nav-link" href="/listings">Explore</a>
+          <a class="nav-link eb-nav-link" href="/listings/new">List your home</a>
 
-        <% if (typeof currUser === 'undefined' || !currUser) { %>
-          <a class="nav-link eb-nav-link" href="/login">Log in</a>
-          <a class="nav-link eb-nav-cta ms-lg-1" href="/signup">Sign up</a>
-        <% } else { %>
-          <span class="eb-user-name"><%= currUser.username %></span>
-          <a class="nav-link eb-nav-link" href="/logout" style="color: var(--eb-muted) !important;">Log out</a>
-        <% } %>
+          <% if (typeof currUser === 'undefined' || !currUser) { %>
+            <a class="nav-link eb-nav-link" href="/login">Log in</a>
+            <a class="nav-link eb-nav-cta ms-lg-1" href="/signup">Sign up</a>
+          <% } else { %>
+            <span class="eb-user-pill">
+              <span class="eb-user-avatar" aria-hidden="true"><%= currUser.username.charAt(0).toUpperCase() %></span>
+              <span class="eb-user-name"><%= currUser.username %></span>
+            </span>
+            <a class="nav-link eb-nav-link eb-nav-logout" href="/logout">Log out</a>
+          <% } %>
+
+          <button
+            type="button"
+            class="eb-theme-btn ms-lg-2 mt-2 mt-lg-0"
+            id="themeToggleBtn"
+            aria-label="Toggle dark mode"
+            aria-pressed="false"
+            title="Switch color theme"
+          >
+            <i class="fa-regular fa-moon" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-</nav>
+  </nav>
+</header>

@@ -1,298 +1,58 @@
 <% layout("layouts/boilerplate") %>
 
 <%
+  const optimizeImg = (rawUrl, width) => {
+    const fallback = `https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=${width}&q=80`;
+    if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+    if (rawUrl.includes('res.cloudinary.com') && rawUrl.includes('/upload/')) {
+      return rawUrl.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
+    }
+    if (rawUrl.includes('images.unsplash.com') || rawUrl.includes('plus.unsplash.com')) {
+      const hasW = /[?&]w=\d+/.test(rawUrl);
+      const withW = hasW ? rawUrl.replace(/([?&])w=\d+/, `$1w=${width}`) : `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}w=${width}`;
+      return withW.replace(/([?&])q=\d+/, '$1q=80');
+    }
+    return rawUrl;
+  };
+
   const reviewList = Array.isArray(listing.reviews) ? listing.reviews : [];
-  const avgRating = reviewList.length > 0
-    ? (reviewList.reduce((sum, r) => sum + (r.rating || 0), 0) / reviewList.length).toFixed(1)
+  const reviewCount = reviewList.length;
+  const avgRating = reviewCount > 0
+    ? (reviewList.reduce((sum, r) => sum + (r.rating || 0), 0) / reviewCount).toFixed(1)
     : null;
+
+  const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  reviewList.forEach(r => {
+    const val = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 0)));
+    if (val >= 1 && val <= 5) ratingCounts[val]++;
+  });
+
   const hostName = listing.owner && listing.owner.username ? listing.owner.username : "EthicBnB Host";
   const hostInitial = hostName.charAt(0).toUpperCase();
   const basePrice = listing.price || 0;
   const mapQuery = encodeURIComponent(`${listing.location || ''}, ${listing.country || ''}`);
+
+  const rawGallery = (Array.isArray(listing.images) && listing.images.length > 0)
+    ? listing.images
+    : [listing.image && listing.image.url ? listing.image : { url: '' }];
+  const galleryImages = rawGallery.filter(img => img && (img.url || rawGallery.length === 1));
+  const galleryUrls = galleryImages.map(img => optimizeImg(img.url, 1600));
 %>
-
-<style>
-  .eb-show-wrap {
-    max-width: 1120px;
-    margin: 1.75rem auto 0;
-  }
-
-  .eb-show-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.9rem;
-  }
-
-  .eb-back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: var(--eb-muted);
-    text-decoration: none;
-    font-size: 0.86rem;
-    font-weight: 500;
-    transition: color 0.16s ease;
-  }
-
-  .eb-back-link:hover {
-    color: var(--eb-ink);
-  }
-
-  .eb-ghost-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
-  .eb-ghost-btn {
-    background: none;
-    border: none;
-    padding: 0.4rem 0.7rem;
-    border-radius: 8px;
-    color: var(--eb-ink);
-    font-size: 0.86rem;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: background-color 0.16s ease;
-  }
-
-  .eb-ghost-btn:hover {
-    background: var(--eb-tint);
-  }
-
-  .eb-ghost-btn.saved i {
-    color: var(--eb-accent);
-  }
-
-  .eb-show-title {
-    font-family: var(--eb-font-display);
-    font-size: clamp(2rem, 3.6vw, 2.85rem);
-    font-weight: 600;
-    color: var(--eb-ink);
-    margin: 0 0 0.35rem;
-    line-height: 1.08;
-  }
-
-  .eb-show-subline {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.45rem 0.85rem;
-    font-size: 0.9rem;
-    color: var(--eb-muted);
-    margin-bottom: 1.5rem;
-  }
-
-  .eb-show-hero {
-    border-radius: 16px;
-    overflow: hidden;
-    aspect-ratio: 16 / 9;
-    max-height: 520px;
-    width: 100%;
-    background: var(--eb-tint);
-  }
-
-  .eb-show-hero img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .eb-show-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 370px;
-    gap: 4rem;
-    margin-top: 2.5rem;
-    align-items: start;
-  }
-
-  .eb-divider-section {
-    padding-bottom: 2rem;
-    margin-bottom: 2rem;
-    border-bottom: 1px solid var(--eb-border);
-  }
-
-  .eb-host-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .eb-host-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--eb-ink);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--eb-font-display);
-    font-size: 1.35rem;
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-
-  .eb-section-heading {
-    font-family: var(--eb-font-display);
-    font-size: 1.55rem;
-    font-weight: 600;
-    color: var(--eb-ink);
-    margin: 0 0 1rem;
-  }
-
-  /* Minimalist Sticky Booking Panel */
-  .eb-booking-panel {
-    background: var(--eb-surface);
-    border: 1px solid var(--eb-border-strong);
-    border-radius: 16px;
-    padding: 1.65rem;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
-    position: sticky;
-    top: 94px;
-  }
-
-  .eb-nights-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border: 1px solid var(--eb-border-strong);
-    border-radius: 10px;
-    padding: 0.7rem 0.95rem;
-    margin: 1.15rem 0;
-  }
-
-  .eb-step-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1px solid var(--eb-border-strong);
-    background: var(--eb-surface);
-    color: var(--eb-ink);
-    font-size: 0.9rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: border-color 0.15s ease;
-  }
-
-  .eb-step-btn:hover {
-    border-color: var(--eb-ink);
-  }
-
-  .eb-calc-rows {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    font-size: 0.9rem;
-    color: var(--eb-muted);
-    margin-top: 1.2rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--eb-border);
-  }
-
-  .eb-calc-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .eb-calc-total {
-    border-top: 1px solid var(--eb-border);
-    padding-top: 0.85rem;
-    margin-top: 0.25rem;
-    color: var(--eb-ink);
-    font-weight: 600;
-    font-size: 1rem;
-  }
-
-  /* Reviews */
-  .eb-reviews-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.75rem 2.25rem;
-  }
-
-  .eb-review-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .eb-review-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--eb-tint);
-    border: 1px solid var(--eb-border);
-    color: var(--eb-ink);
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.86rem;
-    text-transform: uppercase;
-  }
-
-  .eb-map-frame {
-    width: 100%;
-    height: 340px;
-    border: 1px solid var(--eb-border);
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--eb-tint);
-  }
-
-  .eb-map-frame iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
-  }
-
-  @media (max-width: 920px) {
-    .eb-show-grid {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .eb-booking-panel {
-      position: static;
-      order: -1;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .eb-reviews-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
 
 <div class="eb-show-wrap">
   <div class="eb-show-topbar">
     <a href="/listings" class="eb-back-link">
-      <i class="fa-solid fa-arrow-left" style="font-size: 0.78rem;"></i>
+      <i class="fa-solid fa-arrow-left" style="font-size: 0.78rem;" aria-hidden="true"></i>
       <span>All stays</span>
     </a>
 
     <div class="eb-ghost-actions">
       <button type="button" class="eb-ghost-btn" id="shareListingBtn">
-        <i class="fa-solid fa-arrow-up-from-bracket"></i>
+        <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
         <span>Share</span>
       </button>
-      <button type="button" class="eb-ghost-btn" id="saveShowBtn" data-id="<%= listing._id %>">
-        <i class="fa-regular fa-heart"></i>
+      <button type="button" class="eb-ghost-btn" id="saveShowBtn" data-id="<%= listing._id %>" aria-pressed="false">
+        <i class="fa-regular fa-heart" aria-hidden="true"></i>
         <span>Save</span>
       </button>
     </div>
@@ -303,72 +63,144 @@
   <div class="eb-show-subline">
     <% if (avgRating) { %>
       <span style="color: var(--eb-ink); font-weight: 600;">
-        <i class="fa-solid fa-star me-1" style="font-size: 0.8rem;"></i><%= avgRating %>
+        <i class="fa-solid fa-star me-1" style="font-size: 0.8rem;" aria-hidden="true"></i><%= avgRating %>
       </span>
-      <span>&middot;</span>
-      <span><%= reviewList.length %> <%= reviewList.length === 1 ? 'review' : 'reviews' %></span>
-      <span>&middot;</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="#reviewsSection" style="color: var(--eb-ink); text-underline-offset: 3px;">
+        <%= reviewCount %> <%= reviewCount === 1 ? 'review' : 'reviews' %>
+      </a>
+      <span aria-hidden="true">&middot;</span>
     <% } %>
-    <span style="color: var(--eb-ink); font-weight: 500;"><%= listing.location %>, <%= listing.country %></span>
+    <span style="color: var(--eb-ink); font-weight: 500;"><%= listing.location %><%= listing.country ? ', ' + listing.country : '' %></span>
   </div>
 
-  <div class="eb-show-hero">
-    <img
-      src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80' %>"
-      alt="<%= listing.title %>"
-    />
-  </div>
+  <!-- Photo Gallery (1 large + up to 4 small when multi-image, single hero otherwise) -->
+  <% if (galleryImages.length > 1) {
+       const subTiles = galleryImages.slice(1, 5);
+  %>
+    <div class="eb-gallery eb-gallery--mosaic eb-gallery--count-<%= Math.min(galleryImages.length, 5) %>">
+      <button type="button" class="eb-gallery-tile js-lightbox-trigger" data-index="0" aria-label="Open photo 1 of <%= galleryImages.length %>">
+        <img
+          src="<%= optimizeImg(galleryImages[0].url, 1200) %>"
+          srcset="<%= optimizeImg(galleryImages[0].url, 600) %> 600w, <%= optimizeImg(galleryImages[0].url, 1200) %> 1200w, <%= optimizeImg(galleryImages[0].url, 1600) %> 1600w"
+          sizes="(max-width: 767px) 100vw, 60vw"
+          alt="<%= listing.title %> — primary view"
+          decoding="async"
+        />
+      </button>
+
+      <div class="eb-gallery-subgrid">
+        <% subTiles.forEach((imgObj, idx) => { %>
+          <button type="button" class="eb-gallery-tile js-lightbox-trigger" data-index="<%= idx + 1 %>" aria-label="Open photo <%= idx + 2 %> of <%= galleryImages.length %>">
+            <img
+              src="<%= optimizeImg(imgObj.url, 800) %>"
+              srcset="<%= optimizeImg(imgObj.url, 480) %> 480w, <%= optimizeImg(imgObj.url, 800) %> 800w"
+              sizes="25vw"
+              alt="<%= listing.title %> — view <%= idx + 2 %>"
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
+        <% }) %>
+      </div>
+
+      <button type="button" class="eb-gallery-expand-btn js-lightbox-trigger" data-index="0">
+        <i class="fa-regular fa-images" aria-hidden="true"></i>
+        <span>View all <%= galleryImages.length %> photos</span>
+      </button>
+    </div>
+  <% } else { %>
+    <div class="eb-gallery eb-gallery--single">
+      <button type="button" class="eb-gallery-tile js-lightbox-trigger" data-index="0" aria-label="Expand photograph of <%= listing.title %>">
+        <img
+          src="<%= optimizeImg(galleryImages[0].url, 1200) %>"
+          srcset="<%= optimizeImg(galleryImages[0].url, 600) %> 600w, <%= optimizeImg(galleryImages[0].url, 1200) %> 1200w, <%= optimizeImg(galleryImages[0].url, 1600) %> 1600w"
+          sizes="(max-width: 1120px) 100vw, 1120px"
+          alt="<%= listing.title %>"
+          decoding="async"
+        />
+      </button>
+      <button type="button" class="eb-gallery-expand-btn js-lightbox-trigger" data-index="0">
+        <i class="fa-solid fa-expand" aria-hidden="true"></i>
+        <span>Expand photo</span>
+      </button>
+    </div>
+  <% } %>
 
   <div class="eb-show-grid">
     <div>
       <div class="eb-divider-section eb-host-row">
         <div>
           <h2 class="eb-serif fw-semibold mb-1" style="font-size: 1.55rem;">Hosted by <%= hostName %></h2>
-          <p class="mb-0" style="color: var(--eb-muted); font-size: 0.88rem;">
-            Entire residence &middot; <%= listing.location %>, <%= listing.country %>
+          <p class="mb-0" style="color: var(--eb-muted); font-size: var(--eb-text-sm);">
+            Entire residence &middot; <%= listing.location %><%= listing.country ? ', ' + listing.country : '' %>
           </p>
         </div>
-        <div class="eb-host-avatar"><%= hostInitial %></div>
+        <div class="eb-host-avatar" aria-hidden="true"><%= hostInitial %></div>
       </div>
 
       <div class="eb-divider-section">
-        <p class="mb-0" style="color: #2b2926; font-size: 0.98rem; line-height: 1.8; white-space: pre-line;"><%= listing.description %></p>
+        <p class="eb-show-description"><%= listing.description %></p>
       </div>
 
-      <% if (currUser && listing.owner && listing.owner._id.equals(currUser._id)) { %>
+      <% if (currUser && listing.owner && String(listing.owner._id) === String(currUser._id)) { %>
         <div class="eb-divider-section d-flex align-items-center justify-content-between flex-wrap gap-3">
           <div>
-            <div class="fw-semibold" style="font-size: 0.94rem;">Manage this listing</div>
-            <div style="font-size: 0.84rem; color: var(--eb-muted);">Edit stay details or remove it from EthicBnB.</div>
+            <div class="fw-semibold" style="font-size: var(--eb-text-base);">Manage this listing</div>
+            <div style="font-size: var(--eb-text-xs); color: var(--eb-muted);">Edit stay details or remove it from EthicBnB.</div>
           </div>
           <div class="d-flex gap-2">
             <a href="/listings/<%= listing._id %>/edit" class="eb-btn-outline">Edit listing</a>
-            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="m-0">
-              <button
-                type="submit"
-                class="eb-btn-primary"
-                onclick="return confirm('Delete this listing? This cannot be undone.')"
-              >Delete</button>
-            </form>
+            <button
+              type="button"
+              class="eb-btn-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteListingModal"
+            >Delete</button>
           </div>
         </div>
       <% } %>
 
-      <!-- Reviews -->
-      <section class="eb-divider-section">
+      <!-- Reviews Section with Rating Distribution Bars -->
+      <section class="eb-divider-section" id="reviewsSection">
         <h3 class="eb-section-heading">
           <% if (avgRating) { %>
-            <i class="fa-solid fa-star me-1" style="font-size: 1.05rem;"></i>
-            <%= avgRating %> &middot; <%= reviewList.length %> <%= reviewList.length === 1 ? 'review' : 'reviews' %>
+            <i class="fa-solid fa-star me-1" style="font-size: 1rem;" aria-hidden="true"></i>
+            <%= avgRating %> &middot; <%= reviewCount %> <%= reviewCount === 1 ? 'review' : 'reviews' %>
           <% } else { %>
-            Reviews
+            Guest reviews
           <% } %>
         </h3>
 
+        <% if (reviewCount > 0) { %>
+          <div class="eb-rating-summary">
+            <div class="eb-rating-score-box">
+              <div class="eb-rating-big"><%= avgRating %></div>
+              <div style="font-size: var(--eb-text-xs); color: var(--eb-muted); margin-top: 0.25rem;">
+                <%= reviewCount %> <%= reviewCount === 1 ? 'verified review' : 'verified reviews' %>
+              </div>
+            </div>
+            <div class="eb-rating-bars" aria-label="Rating distribution">
+              <% [5, 4, 3, 2, 1].forEach(star => {
+                   const cnt = ratingCounts[star];
+                   const pct = Math.round((cnt / reviewCount) * 100);
+              %>
+                <div class="eb-rating-bar-row">
+                  <span><%= star %> <i class="fa-solid fa-star" style="font-size: 0.62rem;" aria-hidden="true"></i></span>
+                  <div class="eb-rating-track" role="progressbar" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="<%= star %> stars: <%= cnt %> reviews">
+                    <div class="eb-rating-fill" style="width: <%= pct %>%"></div>
+                  </div>
+                  <span style="text-align: right;"><%= cnt %></span>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        <% } %>
+
         <% if (currUser) { %>
-          <form method="POST" action="/listings/<%= listing._id %>/reviews" novalidate class="needs-validation mb-4 pb-4" style="border-bottom: 1px solid var(--eb-border);">
+          <form method="POST" action="/listings/<%= listing._id %>/reviews" novalidate class="needs-validation js-loading-form mb-4 pb-4" style="border-bottom: 1px solid var(--eb-border);">
             <div class="mb-3">
-              <label class="eb-label d-block">Rating</label>
+              <label class="eb-label d-block">Your rating</label>
               <fieldset class="starability-slot">
                 <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
                 <input type="radio" id="first-rate1" name="review[rating]" value="1">
@@ -384,72 +216,82 @@
               </fieldset>
             </div>
 
-            <div class="mb-3">
-              <label for="comment" class="eb-label">Write a review</label>
+            <div class="eb-float-field mb-3">
               <textarea
                 name="review[comment]"
                 id="comment"
                 rows="3"
-                class="form-control eb-input"
-                placeholder="Share your impression of this stay..."
+                class="form-control eb-float-input eb-float-input--textarea"
+                placeholder=" "
                 required
               ></textarea>
-              <div class="invalid-feedback">Please write a comment before submitting.</div>
+              <label for="comment" class="eb-float-label">Share your impression of this stay</label>
+              <div class="eb-field-error">Please write a comment before submitting.</div>
             </div>
 
-            <button type="submit" class="eb-btn-dark">Post review</button>
+            <button type="submit" class="eb-btn-dark" data-loading-text="Posting review...">
+              <span class="eb-btn-spinner" aria-hidden="true"></span>
+              <span class="eb-btn-label">Post review</span>
+            </button>
           </form>
         <% } else { %>
-          <p class="mb-4" style="font-size: 0.9rem; color: var(--eb-muted);">
+          <p class="mb-4" style="font-size: var(--eb-text-sm); color: var(--eb-muted);">
             <a href="/login" style="color: var(--eb-ink); font-weight: 600;">Log in</a> to leave a guest review.
           </p>
         <% } %>
 
-        <% if (reviewList.length > 0) { %>
+        <% if (reviewCount > 0) { %>
           <div class="eb-reviews-grid">
             <% for (let review of reviewList) { 
                  const reviewer = review.author && review.author.username ? review.author.username : "Guest";
+                 const rRating = Math.min(5, Math.max(1, Math.round(Number(review.rating) || 0)));
+                 const rDate = review.createdAt ? new Date(review.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
             %>
-              <div class="eb-review-item">
+              <article class="eb-review-card">
                 <div class="d-flex align-items-center justify-content-between gap-2">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="eb-review-avatar"><%= reviewer.charAt(0) %></span>
+                    <span class="eb-review-avatar" aria-hidden="true"><%= reviewer.charAt(0) %></span>
                     <div>
-                      <div class="fw-semibold" style="font-size: 0.9rem;"><%= reviewer %></div>
-                      <div style="font-size: 0.76rem; color: var(--eb-subtle);">Guest</div>
+                      <div class="fw-semibold" style="font-size: var(--eb-text-sm);"><%= reviewer %></div>
+                      <div style="font-size: var(--eb-text-xs); color: var(--eb-subtle);"><%= rDate || 'Guest' %></div>
                     </div>
                   </div>
-                  <% if (currUser && review.author && review.author._id.equals(currUser._id)) { %>
+                  <% if (currUser && review.author && String(review.author._id) === String(currUser._id)) { %>
                     <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" class="m-0">
-                      <button type="submit" class="btn btn-sm border-0 p-1" style="color: var(--eb-subtle);" title="Delete review">
-                        <i class="fa-solid fa-trash"></i>
+                      <button type="submit" class="btn btn-sm border-0 p-1" style="color: var(--eb-subtle);" aria-label="Delete your review" title="Delete review">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
                       </button>
                     </form>
                   <% } %>
                 </div>
 
-                <p class="starability-result mb-0" data-rating="<%= review.rating %>"></p>
-                <p class="mb-0" style="font-size: 0.9rem; color: #36332f; line-height: 1.65;"><%= review.comment %></p>
-              </div>
+                <div class="eb-stars-inline" aria-label="Rated <%= rRating %> out of 5">
+                  <% for (let st = 1; st <= 5; st++) { %>
+                    <i class="fa-solid fa-star <%= st <= rRating ? '' : 'is-dim' %>" aria-hidden="true"></i>
+                  <% } %>
+                </div>
+
+                <p class="eb-review-comment"><%= review.comment %></p>
+              </article>
             <% } %>
           </div>
         <% } else { %>
-          <p class="mb-0" style="color: var(--eb-muted); font-size: 0.9rem;">No reviews yet.</p>
+          <p class="mb-0" style="color: var(--eb-muted); font-size: var(--eb-text-sm);">No reviews yet. Be the first to share a stay note.</p>
         <% } %>
       </section>
 
-      <!-- Location -->
+      <!-- Map Section -->
       <section>
         <div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2 mb-3">
           <div>
             <h3 class="eb-section-heading mb-1">Where you'll be</h3>
-            <p class="mb-0" style="color: var(--eb-muted); font-size: 0.9rem;"><%= listing.location %>, <%= listing.country %></p>
+            <p class="mb-0" style="color: var(--eb-muted); font-size: var(--eb-text-sm);"><%= listing.location %><%= listing.country ? ', ' + listing.country : '' %></p>
           </div>
           <a
             href="https://www.google.com/maps/search/?api=1&query=<%= mapQuery %>"
             target="_blank"
             rel="noopener"
-            style="font-size: 0.86rem; font-weight: 600; color: var(--eb-ink);"
+            style="font-size: var(--eb-text-sm); font-weight: 600; color: var(--eb-ink);"
           >Open in Google Maps</a>
         </div>
 
@@ -464,25 +306,39 @@
       </section>
     </div>
 
-    <!-- Sticky Booking Panel -->
-    <aside>
+    <!-- Sticky Booking Panel (Desktop) / Slide-up Bottom Sheet (Mobile) -->
+    <div class="eb-sheet-backdrop" id="ebSheetBackdrop" hidden></div>
+    <aside class="eb-booking-aside" id="ebBookingAside" aria-label="Stay pricing breakdown">
       <div class="eb-booking-panel">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <span class="eb-ethical-tag mb-0">
+            <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+            <span>Transparent pricing</span>
+          </span>
+          <button type="button" class="eb-sheet-close" id="closeSheetBtn" aria-label="Close booking summary">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+
         <div class="d-flex align-items-baseline justify-content-between gap-2">
           <div>
-            <span style="font-size: 1.45rem; font-weight: 700;">&#x20B9;<%= basePrice.toLocaleString("en-IN") %></span>
-            <span style="color: var(--eb-muted); font-size: 0.9rem;"> night</span>
+            <span style="font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums;">&#x20B9;<%= basePrice.toLocaleString("en-IN") %></span>
+            <span style="color: var(--eb-muted); font-size: var(--eb-text-sm);"> / night</span>
           </div>
           <% if (avgRating) { %>
-            <span style="font-size: 0.85rem; font-weight: 600;">
-              <i class="fa-solid fa-star me-1" style="font-size: 0.75rem;"></i><%= avgRating %>
+            <span style="font-size: var(--eb-text-xs); font-weight: 600;">
+              <i class="fa-solid fa-star me-1" style="font-size: 0.72rem;" aria-hidden="true"></i><%= avgRating %>
+              <span style="color: var(--eb-muted); font-weight: 400;">(<%= reviewCount %>)</span>
             </span>
           <% } %>
         </div>
 
         <div class="eb-nights-row">
           <div>
-            <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--eb-muted); font-weight: 700;">Nights</div>
-            <div class="fw-semibold" style="font-size: 0.92rem;"><span id="nightsCount">2</span> nights</div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--eb-muted); font-weight: 700;">Length of stay</div>
+            <div class="fw-semibold" style="font-size: var(--eb-text-sm);">
+              <span id="nightsCount">2</span> <span id="nightsUnit">nights</span>
+            </div>
           </div>
           <div class="d-flex align-items-center gap-2">
             <button type="button" class="eb-step-btn" id="decNights" aria-label="Decrease nights">&minus;</button>
@@ -494,17 +350,17 @@
           Request availability
         </button>
 
-        <p class="text-center mt-2 mb-0" style="font-size: 0.78rem; color: var(--eb-muted);">
-          You won't be charged yet
+        <p class="text-center mt-2 mb-0" style="font-size: var(--eb-text-xs); color: var(--eb-muted);">
+          Full breakdown upfront &middot; You won't be charged yet
         </p>
 
-        <div id="inquiryFeedback" class="d-none mt-3 p-2 px-3 rounded-3" style="background: var(--eb-tint); border: 1px solid var(--eb-border); font-size: 0.84rem;">
-          Inquiry prepared for <span id="inquiryNightsText">2 nights</span> with host <strong><%= hostName %></strong>.
+        <div id="inquiryFeedback" class="eb-inquiry-note" hidden>
+          Inquiry prepared for <strong id="inquiryNightsText">2 nights</strong> with host <strong><%= hostName %></strong>.
         </div>
 
         <div class="eb-calc-rows">
           <div class="eb-calc-row">
-            <span>&#x20B9;<%= basePrice.toLocaleString("en-IN") %> &times; <span id="nightsLabel">2</span> nights</span>
+            <span>&#x20B9;<%= basePrice.toLocaleString("en-IN") %> &times; <span id="nightsLabel">2</span> <span id="nightsCalcUnit">nights</span></span>
             <span id="subtotalText">&#x20B9;<%= (basePrice * 2).toLocaleString("en-IN") %></span>
           </div>
           <div class="eb-calc-row">
@@ -512,7 +368,7 @@
             <span id="gstText">&#x20B9;<%= Math.round(basePrice * 2 * 0.18).toLocaleString("en-IN") %></span>
           </div>
           <div class="eb-calc-row eb-calc-total">
-            <span>Total</span>
+            <span>Total incl. taxes</span>
             <span id="totalText">&#x20B9;<%= Math.round(basePrice * 2 * 1.18).toLocaleString("en-IN") %></span>
           </div>
         </div>
@@ -521,29 +377,140 @@
   </div>
 </div>
 
+<!-- Mobile Fixed Bottom Bar -->
+<div class="eb-mobile-bar" id="ebMobileBar">
+  <div>
+    <div style="font-size: 0.98rem; font-weight: 700; font-variant-numeric: tabular-nums;">
+      <span id="mobileTotalText">&#x20B9;<%= Math.round(basePrice * 2 * 1.18).toLocaleString("en-IN") %></span>
+      <span style="font-size: 0.76rem; font-weight: 400; color: var(--eb-muted);">incl. GST</span>
+    </div>
+    <div style="font-size: 0.76rem; color: var(--eb-muted);">
+      &#x20B9;<%= basePrice.toLocaleString("en-IN") %> &times; <span id="mobileNightsLabel">2</span> nights
+    </div>
+  </div>
+  <button type="button" class="eb-btn-primary" id="openSheetBtn" style="padding: 0.65rem 1.2rem;">
+    Breakdown &amp; Reserve
+  </button>
+</div>
+
+<!-- Fullscreen Lightbox -->
+<div class="eb-lightbox" id="ebLightbox" role="dialog" aria-modal="true" aria-label="Property photographs" hidden>
+  <div class="eb-lightbox-head">
+    <span class="eb-lightbox-counter" id="lightboxCounter">1 / <%= galleryUrls.length %></span>
+    <button type="button" class="eb-lightbox-close" id="lightboxClose" aria-label="Close gallery">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="eb-lightbox-stage" id="lightboxStage">
+    <% if (galleryUrls.length > 1) { %>
+      <button type="button" class="eb-lightbox-nav eb-lightbox-nav--prev" id="lightboxPrev" aria-label="Previous photograph">
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </button>
+    <% } %>
+    <img id="lightboxImg" src="<%= galleryUrls[0] %>" alt="<%= listing.title %>" />
+    <% if (galleryUrls.length > 1) { %>
+      <button type="button" class="eb-lightbox-nav eb-lightbox-nav--next" id="lightboxNext" aria-label="Next photograph">
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+    <% } %>
+  </div>
+
+  <div class="eb-lightbox-caption"><%= listing.title %> &mdash; <%= listing.location %></div>
+</div>
+
+<% if (currUser && listing.owner && String(listing.owner._id) === String(currUser._id)) { %>
+  <div class="modal fade" id="deleteListingModal" tabindex="-1" aria-labelledby="deleteListingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content eb-modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title eb-serif fw-semibold fs-4" id="deleteListingModalLabel">Delete this listing?</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="color: var(--eb-muted); font-size: var(--eb-text-sm); line-height: 1.6;">
+          This will permanently remove <strong><%= listing.title %></strong> and its reviews from EthicBnB. This action cannot be undone.
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="eb-btn-outline" data-bs-dismiss="modal">Cancel</button>
+          <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="m-0 js-loading-form">
+            <button type="submit" class="eb-btn-primary" data-loading-text="Deleting...">
+              <span class="eb-btn-spinner" aria-hidden="true"></span>
+              <span class="eb-btn-label">Delete listing</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } %>
+
 <script>
   (() => {
     const basePrice = <%= basePrice %>;
-    let nights = 2;
+    const galleryUrls = <%- JSON.stringify(galleryUrls).replace(/</g, '\\u003c') %>;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.body.classList.add('has-mobile-bar');
 
+    // ---------- Read initial nights from URL or sessionStorage ----------
+    let nights = 2;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qNights = Number(params.get('nights'));
+      if (qNights >= 1 && qNights <= 30) {
+        nights = qNights;
+      } else {
+        const trip = JSON.parse(sessionStorage.getItem('ethicbnb_trip') || '{}');
+        if (trip.nights >= 1 && trip.nights <= 30) nights = trip.nights;
+      }
+    } catch {}
+
+    // ---------- Live Animated Price Breakdown ----------
     const nightsCount = document.getElementById('nightsCount');
+    const nightsUnit = document.getElementById('nightsUnit');
     const nightsLabel = document.getElementById('nightsLabel');
+    const nightsCalcUnit = document.getElementById('nightsCalcUnit');
     const subtotalText = document.getElementById('subtotalText');
     const gstText = document.getElementById('gstText');
     const totalText = document.getElementById('totalText');
+    const mobileTotalText = document.getElementById('mobileTotalText');
+    const mobileNightsLabel = document.getElementById('mobileNightsLabel');
     const inquiryFeedback = document.getElementById('inquiryFeedback');
     const inquiryNightsText = document.getElementById('inquiryNightsText');
+
+    const tweenMoney = (el, target) => {
+      if (!el) return;
+      const from = Number(el.textContent.replace(/[^\d]/g, '')) || target;
+      if (prefersReducedMotion || from === target) {
+        el.textContent = '₹' + target.toLocaleString('en-IN');
+        return;
+      }
+      const start = performance.now();
+      const dur = 200;
+      const step = (now) => {
+        const t = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = '₹' + Math.round(from + (target - from) * eased).toLocaleString('en-IN');
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
 
     const renderEstimate = () => {
       const subtotal = basePrice * nights;
       const gst = Math.round(subtotal * 0.18);
       const total = subtotal + gst;
-      nightsCount.textContent = nights;
-      nightsLabel.textContent = nights;
-      subtotalText.textContent = '₹' + subtotal.toLocaleString('en-IN');
-      gstText.textContent = '₹' + gst.toLocaleString('en-IN');
-      totalText.textContent = '₹' + total.toLocaleString('en-IN');
+      const unit = nights === 1 ? 'night' : 'nights';
+      if (nightsCount) nightsCount.textContent = nights;
+      if (nightsUnit) nightsUnit.textContent = unit;
+      if (nightsLabel) nightsLabel.textContent = nights;
+      if (nightsCalcUnit) nightsCalcUnit.textContent = unit;
+      if (mobileNightsLabel) mobileNightsLabel.textContent = nights;
+      tweenMoney(subtotalText, subtotal);
+      tweenMoney(gstText, gst);
+      tweenMoney(totalText, total);
+      tweenMoney(mobileTotalText, total);
     };
+    renderEstimate();
 
     document.getElementById('decNights')?.addEventListener('click', () => {
       if (nights > 1) {
@@ -560,17 +527,104 @@
     });
 
     document.getElementById('reserveInquiryBtn')?.addEventListener('click', () => {
-      inquiryNightsText.textContent = nights + (nights === 1 ? ' night' : ' nights');
-      inquiryFeedback.classList.remove('d-none');
-      window.ebShowToast?.('Availability request noted');
+      if (inquiryNightsText) inquiryNightsText.textContent = nights + (nights === 1 ? ' night' : ' nights');
+      if (inquiryFeedback) inquiryFeedback.hidden = false;
+      window.ebShowToast?.('Availability inquiry prepared', 'success');
     });
 
+    // ---------- Mobile Bottom Sheet ----------
+    const aside = document.getElementById('ebBookingAside');
+    const backdrop = document.getElementById('ebSheetBackdrop');
+    const openSheetBtn = document.getElementById('openSheetBtn');
+    const closeSheetBtn = document.getElementById('closeSheetBtn');
+
+    const setSheetOpen = (open) => {
+      if (!aside || !backdrop) return;
+      backdrop.hidden = !open;
+      requestAnimationFrame(() => {
+        backdrop.classList.toggle('is-open', open);
+        aside.classList.toggle('is-open', open);
+      });
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) closeSheetBtn?.focus();
+      else openSheetBtn?.focus();
+    };
+
+    openSheetBtn?.addEventListener('click', () => setSheetOpen(true));
+    closeSheetBtn?.addEventListener('click', () => setSheetOpen(false));
+    backdrop?.addEventListener('click', () => setSheetOpen(false));
+
+    // ---------- Fullscreen Lightbox ----------
+    const lightbox = document.getElementById('ebLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxClose = document.getElementById('lightboxClose');
+    let lbIndex = 0;
+    let lastTrigger = null;
+
+    const showLightboxSlide = (idx) => {
+      if (!galleryUrls.length) return;
+      lbIndex = (idx + galleryUrls.length) % galleryUrls.length;
+      if (lightboxImg) lightboxImg.src = galleryUrls[lbIndex];
+      if (lightboxCounter) lightboxCounter.textContent = `${lbIndex + 1} / ${galleryUrls.length}`;
+    };
+
+    const openLightbox = (idx, trigger) => {
+      if (!lightbox) return;
+      lastTrigger = trigger || null;
+      showLightboxSlide(idx);
+      lightbox.hidden = false;
+      requestAnimationFrame(() => lightbox.classList.add('is-open'));
+      document.body.style.overflow = 'hidden';
+      lightboxClose?.focus();
+    };
+
+    const closeLightbox = () => {
+      if (!lightbox || lightbox.hidden) return;
+      lightbox.classList.remove('is-open');
+      setTimeout(() => { lightbox.hidden = true; }, prefersReducedMotion ? 0 : 180);
+      document.body.style.overflow = '';
+      lastTrigger?.focus();
+    };
+
+    document.querySelectorAll('.js-lightbox-trigger').forEach(btn => {
+      btn.addEventListener('click', () => openLightbox(Number(btn.dataset.index || 0), btn));
+    });
+    lightboxClose?.addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrev')?.addEventListener('click', () => showLightboxSlide(lbIndex - 1));
+    document.getElementById('lightboxNext')?.addEventListener('click', () => showLightboxSlide(lbIndex + 1));
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target.id === 'lightboxStage') closeLightbox();
+    });
+
+    let lbTouchX = 0;
+    lightbox?.addEventListener('touchstart', (e) => {
+      lbTouchX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox?.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - lbTouchX;
+      if (Math.abs(dx) > 40) showLightboxSlide(lbIndex + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox && !lightbox.hidden) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') showLightboxSlide(lbIndex - 1);
+        if (e.key === 'ArrowRight') showLightboxSlide(lbIndex + 1);
+        return;
+      }
+      if (aside?.classList.contains('is-open') && e.key === 'Escape') {
+        setSheetOpen(false);
+      }
+    });
+
+    // ---------- Share & Wishlist ----------
     document.getElementById('shareListingBtn')?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        window.ebShowToast?.('Link copied');
+        window.ebShowToast?.('Listing link copied', 'success');
       } catch {
-        window.ebShowToast?.('Copy URL from address bar');
+        window.ebShowToast?.('Copy URL from your address bar', 'info');
       }
     });
 
@@ -585,6 +639,7 @@
       const sync = () => {
         const saved = getSet().has(id);
         saveBtn.classList.toggle('saved', saved);
+        saveBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
         const icon = saveBtn.querySelector('i');
         icon.classList.toggle('fa-solid', saved);
         icon.classList.toggle('fa-regular', !saved);
@@ -598,7 +653,7 @@
           window.ebShowToast?.('Removed from saved');
         } else {
           set.add(id);
-          window.ebShowToast?.('Saved to wishlist');
+          window.ebShowToast?.('Saved to wishlist', 'success');
         }
         localStorage.setItem(WISHLIST_KEY, JSON.stringify([...set]));
         sync();
