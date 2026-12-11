@@ -1,100 +1,22 @@
 <% layout("layouts/boilerplate") %>
 
 <style>
-  .eb-hero {
-    margin-top: 1.5rem;
-    padding: clamp(1.5rem, 3.2vw, 2.5rem) clamp(1.25rem, 3.5vw, 2.75rem);
-    border-radius: var(--eb-radius-lg);
-    background:
-      radial-gradient(circle at 92% 18%, rgba(217, 78, 52, 0.14) 0%, transparent 42%),
-      radial-gradient(circle at 8% 88%, rgba(43, 106, 94, 0.11) 0%, transparent 40%),
-      linear-gradient(125deg, #f5efe6 0%, #faf8f5 58%, #fbeee9 100%);
-    border: 1px solid var(--eb-border);
+  /* Clean Category Strip */
+  .eb-category-bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-  }
-
-  .eb-hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.3rem 0.78rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid var(--eb-border);
-    color: var(--eb-sage);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 0.75rem;
-  }
-
-  .eb-hero-title {
-    font-family: var(--eb-font-display);
-    font-size: clamp(1.75rem, 3.4vw, 2.55rem);
-    font-weight: 700;
-    line-height: 1.12;
-    color: var(--eb-ink);
-    margin: 0 0 0.55rem;
-  }
-
-  .eb-hero-sub {
-    color: var(--eb-muted);
-    font-size: 0.96rem;
-    max-width: 540px;
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .eb-hero-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.65rem;
-  }
-
-  .eb-stat-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .eb-stat-pill {
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid var(--eb-border);
-    border-radius: 999px;
-    padding: 0.38rem 0.85rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--eb-ink);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  /* Toolbar: Categories + Sort + GST Toggle */
-  .eb-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1.6rem;
-    padding-bottom: 0.85rem;
+    padding: 0.9rem 0 0;
     border-bottom: 1px solid var(--eb-border);
-    flex-wrap: wrap;
   }
 
   .eb-filters {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 1.75rem;
     overflow-x: auto;
     scrollbar-width: none;
-    padding-bottom: 0.2rem;
     flex: 1;
     min-width: 0;
   }
@@ -103,84 +25,115 @@
     display: none;
   }
 
-  .eb-filter-pill {
+  .eb-filter-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.55rem 0 0.75rem;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.48rem;
-    padding: 0.52rem 0.95rem;
-    border-radius: 999px;
-    border: 1px solid var(--eb-border);
-    background: var(--eb-surface);
+    gap: 0.38rem;
     color: var(--eb-muted);
-    font-size: 0.84rem;
+    font-size: 0.76rem;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.18s ease;
+    transition: color 0.16s ease, border-color 0.16s ease;
   }
 
-  .eb-filter-pill:hover {
-    border-color: var(--eb-ink);
+  .eb-filter-tab i {
+    font-size: 1.05rem;
+  }
+
+  .eb-filter-tab:hover {
     color: var(--eb-ink);
+    border-bottom-color: var(--eb-border-strong);
   }
 
-  .eb-filter-pill.active {
-    background: var(--eb-ink);
-    border-color: var(--eb-ink);
-    color: #fff;
+  .eb-filter-tab.active {
+    color: var(--eb-ink);
+    border-bottom-color: var(--eb-ink);
   }
 
-  .eb-controls {
+  .eb-toolbar-controls {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.65rem;
+    padding-bottom: 0.55rem;
     flex-shrink: 0;
   }
 
   .eb-sort-select {
-    border: 1px solid var(--eb-border);
+    border: 1px solid var(--eb-border-strong);
     background: var(--eb-surface);
     color: var(--eb-ink);
-    border-radius: 999px;
-    padding: 0.48rem 0.95rem;
-    font-size: 0.83rem;
-    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.48rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 500;
     outline: none;
     cursor: pointer;
   }
 
-  .eb-tax-pill {
+  .eb-tax-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.55rem;
+    border: 1px solid var(--eb-border-strong);
     background: var(--eb-surface);
-    border: 1px solid var(--eb-border);
-    border-radius: 999px;
-    padding: 0.44rem 0.9rem;
-    font-size: 0.83rem;
-    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.44rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 500;
     color: var(--eb-ink);
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
   }
 
-  .eb-tax-pill .form-check-input {
+  .eb-tax-toggle .form-check-input {
     margin: 0;
     cursor: pointer;
   }
 
-  .eb-tax-pill .form-check-input:checked {
-    background-color: var(--eb-accent);
-    border-color: var(--eb-accent);
+  .eb-tax-toggle .form-check-input:checked {
+    background-color: var(--eb-ink);
+    border-color: var(--eb-ink);
   }
 
-  /* Listing Cards */
+  /* Quiet Editorial Header */
+  .eb-section-intro {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .eb-section-title {
+    font-family: var(--eb-font-display);
+    font-size: clamp(1.75rem, 2.8vw, 2.3rem);
+    font-weight: 600;
+    color: var(--eb-ink);
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .eb-section-count {
+    font-size: 0.85rem;
+    color: var(--eb-muted);
+    font-weight: 500;
+  }
+
+  /* Photography-First Listing Grid */
   .eb-listings-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.65rem 1.35rem;
-    margin-top: 1.5rem;
+    gap: 2.1rem 1.4rem;
   }
 
   @media (max-width: 1199px) {
@@ -206,22 +159,18 @@
     flex-direction: column;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.24s ease;
   }
 
   .eb-card:hover {
-    transform: translateY(-4px);
     color: inherit;
   }
 
   .eb-card-media {
     position: relative;
-    aspect-ratio: 4 / 3;
-    border-radius: 18px;
+    aspect-ratio: 1 / 0.9;
+    border-radius: 14px;
     overflow: hidden;
-    background: var(--eb-sand);
-    border: 1px solid var(--eb-border);
-    box-shadow: var(--eb-shadow-xs);
+    background: var(--eb-tint);
   }
 
   .eb-card-media img {
@@ -229,249 +178,170 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .eb-card:hover .eb-card-media img {
-    transform: scale(1.05);
-  }
-
-  .eb-card-media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, transparent 38%, rgba(0, 0, 0, 0.24) 100%);
-    pointer-events: none;
-  }
-
-  .eb-card-loc-badge {
-    position: absolute;
-    bottom: 0.75rem;
-    left: 0.75rem;
-    z-index: 2;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(8px);
-    color: var(--eb-ink);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.28rem 0.65rem;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    max-width: calc(100% - 1.5rem);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    transform: scale(1.035);
   }
 
   .eb-heart-btn {
     position: absolute;
     top: 0.75rem;
     right: 0.75rem;
-    z-index: 3;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
     border: none;
-    background: rgba(28, 25, 23, 0.42);
-    backdrop-filter: blur(6px);
-    color: #fff;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 1.2rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+    transition: transform 0.16s ease, color 0.16s ease;
   }
 
   .eb-heart-btn:hover {
-    transform: scale(1.1);
-    background: rgba(28, 25, 23, 0.65);
+    transform: scale(1.12);
   }
 
   .eb-heart-btn.saved {
-    background: #fff;
     color: var(--eb-accent);
+    filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.75));
   }
 
   .eb-card-body {
-    padding: 0.78rem 0.2rem 0.15rem;
+    padding-top: 0.78rem;
   }
 
-  .eb-card-top {
+  .eb-card-row {
     display: flex;
-    align-items: flex-start;
+    align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.2rem;
   }
 
-  .eb-card-title {
-    font-weight: 700;
-    font-size: 1rem;
+  .eb-card-location {
+    font-weight: 600;
+    font-size: 0.94rem;
     color: var(--eb-ink);
-    margin: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .eb-rating-chip {
+  .eb-card-rating {
     display: inline-flex;
     align-items: center;
-    gap: 0.28rem;
-    font-size: 0.8rem;
-    font-weight: 700;
+    gap: 0.25rem;
+    font-size: 0.84rem;
+    font-weight: 500;
     color: var(--eb-ink);
     flex-shrink: 0;
   }
 
-  .eb-rating-chip.is-new {
-    color: var(--eb-sage);
-    background: var(--eb-sage-soft);
-    padding: 0.1rem 0.48rem;
-    border-radius: 999px;
-    font-size: 0.72rem;
-  }
-
-  .eb-card-desc {
+  .eb-card-title {
     color: var(--eb-muted);
-    font-size: 0.84rem;
-    margin: 0 0 0.45rem;
+    font-size: 0.88rem;
+    margin: 0.12rem 0 0.35rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .eb-card-price-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.35rem;
-    flex-wrap: wrap;
-  }
-
   .eb-card-price {
-    font-weight: 700;
-    font-size: 0.98rem;
+    font-size: 0.92rem;
     color: var(--eb-ink);
   }
 
-  .eb-card-night {
-    font-size: 0.84rem;
-    color: var(--eb-muted);
+  .eb-card-price strong {
+    font-weight: 600;
   }
 
-  .eb-gst-note {
-    display: none;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--eb-sage);
-    background: var(--eb-sage-soft);
-    padding: 0.08rem 0.45rem;
-    border-radius: 999px;
+  .eb-card-price span {
+    color: var(--eb-muted);
+    font-weight: 400;
   }
 
   .eb-empty-state {
     text-align: center;
-    padding: 3.5rem 1.5rem;
-    margin-top: 2rem;
-    background: var(--eb-surface);
-    border: 1px dashed var(--eb-sand-deep);
-    border-radius: var(--eb-radius-lg);
+    padding: 4.5rem 1.5rem;
+    border-top: 1px solid var(--eb-border);
+    margin-top: 1rem;
   }
 
-  @media (max-width: 767px) {
-    .eb-hero-actions {
-      align-items: flex-start;
+  @media (max-width: 900px) {
+    .eb-category-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.65rem;
     }
 
-    .eb-controls {
-      width: 100%;
+    .eb-toolbar-controls {
       justify-content: space-between;
+      padding-bottom: 0.75rem;
     }
   }
 </style>
 
-<section class="eb-hero">
-  <div>
-    <div class="eb-hero-eyebrow">
-      <i class="fa-solid fa-leaf"></i>
-      <span>Curated Conscious Stays</span>
-    </div>
-    <h1 class="eb-hero-title">Stay somewhere with soul.</h1>
-    <p class="eb-hero-sub">
-      Handpicked homes, boutique retreats, and transparent nightly rates with verified community reviews.
-    </p>
-  </div>
-
-  <div class="eb-hero-actions">
-    <div class="eb-stat-pills">
-      <span class="eb-stat-pill">
-        <i class="fa-solid fa-house-chimney" style="color: var(--eb-accent);"></i>
-        <span id="visibleCountLabel"><%= allListings.length %></span> stays available
-      </span>
-      <span class="eb-stat-pill">
-        <i class="fa-solid fa-shield-heart" style="color: var(--eb-sage);"></i>
-        No hidden fees
-      </span>
-    </div>
-    <a href="/listings/new" class="eb-btn-primary">
-      <i class="fa-solid fa-plus"></i>
-      <span>List your space</span>
-    </a>
-  </div>
-</section>
-
-<% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
-  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3 px-3 py-2 rounded-4" style="background: var(--eb-surface); border: 1px solid var(--eb-border);">
-    <span style="font-size: 0.9rem; color: var(--eb-ink);">
-      Showing stays matching <strong>"<%= searchQuery %>"</strong> (<%= allListings.length %>)
-    </span>
-    <a href="/listings" class="eb-btn-outline" style="padding: 0.35rem 0.9rem; font-size: 0.82rem;">
-      <i class="fa-solid fa-rotate-left"></i> Clear search
-    </a>
-  </div>
-<% } %>
-
-<div class="eb-toolbar">
+<div class="eb-category-bar">
   <div class="eb-filters" id="filters">
-    <button type="button" class="eb-filter-pill active" data-filter="all">
-      <i class="fa-solid fa-border-all"></i><span>All Stays</span>
+    <button type="button" class="eb-filter-tab active" data-filter="all">
+      <i class="fa-regular fa-compass"></i><span>All Stays</span>
     </button>
-    <button type="button" class="eb-filter-pill" data-filter="city">
+    <button type="button" class="eb-filter-tab" data-filter="city">
       <i class="fa-solid fa-city"></i><span>Iconic Cities</span>
     </button>
-    <button type="button" class="eb-filter-pill" data-filter="mountains">
-      <i class="fa-solid fa-mountain-sun"></i><span>Mountains</span>
+    <button type="button" class="eb-filter-tab" data-filter="mountains">
+      <i class="fa-solid fa-mountain"></i><span>Mountains</span>
     </button>
-    <button type="button" class="eb-filter-pill" data-filter="luxury">
-      <i class="fa-solid fa-gem"></i><span>Boutique Hotels</span>
+    <button type="button" class="eb-filter-tab" data-filter="luxury">
+      <i class="fa-regular fa-gem"></i><span>Design Hotels</span>
     </button>
-    <button type="button" class="eb-filter-pill" data-filter="farms">
-      <i class="fa-solid fa-wheat-awn"></i><span>Farms & Eco</span>
+    <button type="button" class="eb-filter-tab" data-filter="farms">
+      <i class="fa-solid fa-seedling"></i><span>Countryside</span>
     </button>
-    <button type="button" class="eb-filter-pill" data-filter="arctic">
-      <i class="fa-solid fa-snowflake"></i><span>Alpine & Arctic</span>
+    <button type="button" class="eb-filter-tab" data-filter="arctic">
+      <i class="fa-regular fa-snowflake"></i><span>Alpine</span>
     </button>
-    <button type="button" class="eb-filter-pill" data-filter="saved">
-      <i class="fa-solid fa-heart" style="color: var(--eb-accent);"></i><span>Saved</span>
+    <button type="button" class="eb-filter-tab" data-filter="saved">
+      <i class="fa-regular fa-heart"></i><span>Saved</span>
     </button>
   </div>
 
-  <div class="eb-controls">
+  <div class="eb-toolbar-controls">
     <select id="sortSelect" class="eb-sort-select" aria-label="Sort listings">
-      <option value="featured">Sort: Featured</option>
+      <option value="featured">Featured</option>
       <option value="price-asc">Price: Low to High</option>
       <option value="price-desc">Price: High to Low</option>
-      <option value="rating-desc">Top Rated</option>
+      <option value="rating-desc">Highest Rated</option>
     </select>
 
-    <label class="eb-tax-pill" for="switchCheckDefault">
-      <span>Include 18% GST</span>
+    <label class="eb-tax-toggle" for="switchCheckDefault">
+      <span>Display total incl. GST</span>
       <span class="form-check form-switch m-0">
         <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
       </span>
     </label>
+  </div>
+</div>
+
+<div class="eb-section-intro">
+  <div>
+    <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+      <h1 class="eb-section-title">Stays in "<%= searchQuery %>"</h1>
+    <% } else { %>
+      <h1 class="eb-section-title">Curated Stays</h1>
+    <% } %>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <span class="eb-section-count"><span id="visibleCountLabel"><%= allListings.length %></span> <%= allListings.length === 1 ? 'residence' : 'residences' %></span>
+    <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+      <a href="/listings" class="eb-btn-outline" style="padding: 0.35rem 0.85rem; font-size: 0.8rem;">Clear</a>
+    <% } %>
   </div>
 </div>
 
@@ -499,10 +369,6 @@
           alt="<%= listing.title %>"
           loading="lazy"
         />
-        <span class="eb-card-loc-badge">
-          <i class="fa-solid fa-location-dot" style="color: var(--eb-accent);"></i>
-          <span><%= listing.location %><%= listing.country ? ', ' + listing.country : '' %></span>
-        </span>
         <button
           type="button"
           class="eb-heart-btn"
@@ -514,27 +380,23 @@
       </div>
 
       <div class="eb-card-body">
-        <div class="eb-card-top">
-          <h2 class="eb-card-title"><%= listing.title %></h2>
+        <div class="eb-card-row">
+          <span class="eb-card-location">
+            <%= listing.location %><%= listing.country ? ', ' + listing.country : '' %>
+          </span>
           <% if (reviewList.length > 0) { %>
-            <span class="eb-rating-chip">
-              <i class="fa-solid fa-star" style="color: var(--eb-gold);"></i>
+            <span class="eb-card-rating">
+              <i class="fa-solid fa-star" style="font-size: 0.72rem;"></i>
               <span><%= avgRating %></span>
             </span>
-          <% } else { %>
-            <span class="eb-rating-chip is-new">New</span>
           <% } %>
         </div>
 
-        <p class="eb-card-desc"><%= listing.description %></p>
+        <p class="eb-card-title"><%= listing.title %></p>
 
-        <div class="eb-card-price-row">
-          <span
-            class="eb-card-price price-amount"
-            data-base-price="<%= listing.price || 0 %>"
-          >&#x20B9;<%= (listing.price || 0).toLocaleString("en-IN") %></span>
-          <span class="eb-card-night">/ night</span>
-          <span class="eb-gst-note">incl. 18% GST</span>
+        <div class="eb-card-price">
+          <strong class="price-amount" data-base-price="<%= listing.price || 0 %>">&#x20B9;<%= (listing.price || 0).toLocaleString("en-IN") %></strong>
+          <span class="price-suffix">night</span>
         </div>
       </div>
     </a>
@@ -542,16 +404,11 @@
 </div>
 
 <div class="eb-empty-state <%= allListings.length === 0 ? '' : 'd-none' %>" id="emptyState">
-  <div class="mb-3" style="width: 58px; height: 58px; border-radius: 18px; background: var(--eb-sand); color: var(--eb-ink); display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem;">
-    <i class="fa-solid fa-magnifying-glass-location"></i>
-  </div>
-  <h3 class="eb-display fw-bold mb-2">No stays match this filter</h3>
+  <h2 class="eb-serif fw-semibold mb-2" style="font-size: 1.9rem;">No matching residences</h2>
   <p class="mb-3" style="color: var(--eb-muted); font-size: 0.92rem;">
-    Try switching categories or clearing your search query to view all curated stays.
+    Adjust your category filter or clear your search to view all stays.
   </p>
-  <button type="button" class="eb-btn-dark" id="resetFiltersBtn">
-    <i class="fa-solid fa-rotate-left"></i> Show all stays
-  </button>
+  <button type="button" class="eb-btn-outline" id="resetFiltersBtn">Reset filters</button>
 </div>
 
 <script>
@@ -575,12 +432,11 @@
     const visibleCountLabel = document.getElementById('visibleCountLabel');
     const taxSwitch = document.getElementById('switchCheckDefault');
     const sortSelect = document.getElementById('sortSelect');
-    const filterButtons = document.querySelectorAll('.eb-filter-pill');
+    const filterButtons = document.querySelectorAll('.eb-filter-tab');
     const resetFiltersBtn = document.getElementById('resetFiltersBtn');
 
     let activeFilter = 'all';
 
-    // Wishlist button hydration & clicks
     document.querySelectorAll('.eb-heart-btn').forEach(btn => {
       const id = btn.dataset.wishlistId;
       const syncIcon = () => {
@@ -597,10 +453,10 @@
         e.stopPropagation();
         if (wishlist.has(id)) {
           wishlist.delete(id);
-          window.ebShowToast?.('Removed from saved stays');
+          window.ebShowToast?.('Removed from saved');
         } else {
           wishlist.add(id);
-          window.ebShowToast?.('Saved to your wishlist');
+          window.ebShowToast?.('Saved to wishlist');
         }
         saveWishlist(wishlist);
         syncIcon();
@@ -608,7 +464,6 @@
       });
     });
 
-    // Tax toggle
     const updatePrices = () => {
       const withTax = taxSwitch.checked;
       document.querySelectorAll('.price-amount').forEach(el => {
@@ -616,8 +471,8 @@
         const finalPrice = withTax ? Math.round(base * 1.18) : base;
         el.textContent = '₹' + finalPrice.toLocaleString('en-IN');
       });
-      document.querySelectorAll('.eb-gst-note').forEach(badge => {
-        badge.style.display = withTax ? 'inline-block' : 'none';
+      document.querySelectorAll('.price-suffix').forEach(el => {
+        el.textContent = withTax ? 'night incl. GST' : 'night';
       });
     };
     taxSwitch.addEventListener('change', updatePrices);

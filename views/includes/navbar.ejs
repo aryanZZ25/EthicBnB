@@ -1,10 +1,8 @@
 <nav class="navbar navbar-expand-lg eb-navbar sticky-top">
   <div class="container-xl eb-container">
     <a class="eb-brand" href="/listings">
-      <span class="eb-brand-mark">
-        <i class="fa-solid fa-compass"></i>
-      </span>
       <span class="eb-brand-text">EthicBnB</span>
+      <span class="eb-brand-dot" aria-hidden="true"></span>
     </a>
 
     <button
@@ -21,14 +19,13 @@
 
     <div class="collapse navbar-collapse eb-navbar-collapse" id="navbarMain">
       <form class="eb-search-pill mx-lg-auto my-2 my-lg-0" role="search" action="/listings" method="GET">
-        <i class="fa-solid fa-magnifying-glass me-2" style="color: var(--eb-subtle); font-size: 0.88rem;"></i>
         <input
           class="eb-search-input"
           type="search"
           name="q"
           id="navSearchInput"
           value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
-          placeholder="Search cities, stays, or countries..."
+          placeholder="Search destinations or stays"
           aria-label="Search destinations"
         />
         <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
@@ -36,28 +33,21 @@
             <i class="fa-solid fa-xmark"></i>
           </a>
         <% } %>
-        <button class="eb-search-btn" type="submit">
-          <span>Explore</span>
+        <button class="eb-search-btn" type="submit" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
         </button>
       </form>
 
-      <div class="navbar-nav ms-lg-auto align-items-lg-center gap-1 gap-lg-2">
-        <a class="nav-link eb-nav-link" href="/listings">Stays</a>
-        <a class="nav-link eb-nav-link" href="/listings/new">
-          <i class="fa-regular fa-square-plus me-1"></i>Host your home
-        </a>
+      <div class="navbar-nav ms-lg-auto align-items-lg-center gap-1">
+        <a class="nav-link eb-nav-link" href="/listings">Explore</a>
+        <a class="nav-link eb-nav-link" href="/listings/new">List your home</a>
 
         <% if (typeof currUser === 'undefined' || !currUser) { %>
           <a class="nav-link eb-nav-link" href="/login">Log in</a>
-          <a class="nav-link eb-nav-cta" href="/signup">Sign up</a>
+          <a class="nav-link eb-nav-cta ms-lg-1" href="/signup">Sign up</a>
         <% } else { %>
-          <span class="eb-user-pill my-1 my-lg-0">
-            <span class="eb-user-avatar"><%= currUser.username ? currUser.username.charAt(0) : 'U' %></span>
-            <span><%= currUser.username %></span>
-          </span>
-          <a class="nav-link eb-nav-link" href="/logout" style="color: var(--eb-muted) !important;">
-            <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>Log out
-          </a>
+          <span class="eb-user-name"><%= currUser.username %></span>
+          <a class="nav-link eb-nav-link" href="/logout" style="color: var(--eb-muted) !important;">Log out</a>
         <% } %>
       </div>
     </div>

@@ -1,39 +1,16 @@
 <% layout("layouts/boilerplate") %>
 
-<style>
-  .eb-studio-card {
-    max-width: 760px;
-    margin: 2rem auto 0;
-    background: var(--eb-surface);
-    border: 1px solid var(--eb-border);
-    border-radius: var(--eb-radius-lg);
-    padding: clamp(1.5rem, 3.5vw, 2.5rem);
-    box-shadow: var(--eb-shadow-sm);
-  }
-
-  .eb-preview-img {
-    max-height: 220px;
-    width: 100%;
-    object-fit: cover;
-    border-radius: 14px;
-    border: 1px solid var(--eb-border);
-  }
-</style>
-
-<div class="eb-studio-card">
-  <div class="mb-4">
-    <span class="badge rounded-pill mb-2" style="background: var(--eb-sage-soft); color: var(--eb-sage); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase;">
-      Edit Stay
-    </span>
-    <h1 class="eb-display fw-bold mb-1" style="font-size: 1.9rem;">Update "<%= listing.title %>"</h1>
+<div class="mx-auto mt-4 pt-2" style="max-width: 640px;">
+  <div class="mb-4 pb-3" style="border-bottom: 1px solid var(--eb-border);">
+    <h1 class="eb-serif fw-semibold mb-1" style="font-size: 2.2rem;">Edit listing</h1>
     <p class="mb-0" style="color: var(--eb-muted); font-size: 0.92rem;">
-      Keep your details, photo, and nightly rate accurate for upcoming guests.
+      <%= listing.title %>
     </p>
   </div>
 
   <form method="post" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
     <div class="mb-3">
-      <label for="title" class="eb-label">Property title</label>
+      <label for="title" class="eb-label">Title</label>
       <input
         id="title"
         name="listing[title]"
@@ -41,7 +18,6 @@
         class="form-control eb-input"
         required
       />
-      <div class="valid-feedback">Title looks good!</div>
       <div class="invalid-feedback">Please enter a title.</div>
     </div>
 
@@ -59,23 +35,20 @@
 
     <div class="row g-3 mb-3 align-items-center">
       <div class="col-md-5">
-        <label class="eb-label d-block">Current photo</label>
-        <img id="editImagePreview" src="<%= originalImageUrl %>" alt="<%= listing.title %>" class="eb-preview-img" />
+        <label class="eb-label d-block">Current image</label>
+        <img id="editImagePreview" src="<%= originalImageUrl %>" alt="<%= listing.title %>" class="w-100" style="max-height: 170px; object-fit: cover; border-radius: 12px; border: 1px solid var(--eb-border);" />
       </div>
       <div class="col-md-7">
-        <label for="editImageUpload" class="eb-label">Replace photo (optional)</label>
+        <label for="editImageUpload" class="eb-label">Replace image (optional)</label>
         <input id="editImageUpload" name="listing[image]" type="file" accept="image/*" class="form-control eb-input" />
-        <p class="mt-2 mb-0" style="font-size: 0.8rem; color: var(--eb-muted);">
-          Leave empty to keep your existing cover photograph.
-        </p>
       </div>
     </div>
 
     <div class="row g-3 mb-3">
       <div class="col-md-4">
-        <label for="price" class="eb-label">Nightly rate (INR)</label>
+        <label for="price" class="eb-label">Price per night (INR)</label>
         <div class="input-group">
-          <span class="input-group-text" style="background: var(--eb-sand); border: 1.5px solid var(--eb-border); border-right: none; border-radius: 12px 0 0 12px; font-weight: 700;">&#x20B9;</span>
+          <span class="input-group-text" style="background: var(--eb-tint); border: 1px solid var(--eb-border-strong); border-right: none; border-radius: 10px 0 0 10px;">&#x20B9;</span>
           <input
             id="price"
             name="listing[price]"
@@ -83,7 +56,7 @@
             type="number"
             min="0"
             class="form-control eb-input"
-            style="border-radius: 0 12px 12px 0 !important;"
+            style="border-radius: 0 10px 10px 0 !important;"
             required
           />
           <div class="invalid-feedback">Price should be valid.</div>
@@ -104,7 +77,7 @@
     </div>
 
     <div class="mb-4">
-      <label for="location" class="eb-label">City / Neighborhood</label>
+      <label for="location" class="eb-label">Location</label>
       <input
         id="location"
         name="listing[location]"
@@ -115,11 +88,9 @@
       <div class="invalid-feedback">Location should be valid.</div>
     </div>
 
-    <div class="d-flex align-items-center justify-content-end gap-2 pt-2" style="border-top: 1px solid var(--eb-border);">
+    <div class="d-flex align-items-center justify-content-end gap-2 pt-3" style="border-top: 1px solid var(--eb-border);">
       <a href="/listings/<%= listing._id %>" class="eb-btn-outline">Cancel</a>
-      <button type="submit" class="eb-btn-primary">
-        <i class="fa-solid fa-floppy-disk"></i> Save Changes
-      </button>
+      <button type="submit" class="eb-btn-primary">Save changes</button>
     </div>
   </form>
 </div>
