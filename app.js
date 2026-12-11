@@ -10,8 +10,8 @@ const mongoose = require("mongoose");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
-// const wrapAsync = require("./utils/wrapAsync.js");
-// const expressError = require("./utils/expressError.js");
+const wrapAsync = require("./utils/wrapAsync.js");
+const expressError = require("./utils/expressError.js");
 // const {listingSchema , reviewSchema} = require("./schema.js");
 // const Review = require("./models/reviews.js");
 
@@ -50,7 +50,7 @@ const store = MongoStore.create({
   touchAfter : 24 * 3600
 });
 
-store.on("error", ()=>{
+store.on("error", (err)=>{
   console.log("error in mongo sessions", err);
 })
 
@@ -89,7 +89,8 @@ passport.deserializeUser(User.deserializeUser());
 app.use((req,res,next)=>{
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
-  res.locals.currUser = req.user;
+  res.locals.currUser = req.user || null;
+  res.locals.searchQuery = req.query.q || "";
   next();
 });
 
@@ -103,10 +104,14 @@ app.use((req, res, next) => {
 
 app.use((err, req, res, next) => {
   let {status = 500 , message = "something went wrong"} = err;
-  // res.status(status).send(message);
-  res.render("error.ejs", {message});
+  res.locals.currUser = res.locals.currUser || req.user || null;
+  res.locals.success = res.locals.success || [];
+  res.locals.error = res.locals.error || [];
+  res.locals.searchQuery = res.locals.searchQuery || "";
+  res.status(status).render("error.ejs", { status, message });
 });
 
-app.listen(8080, () => {
-  console.log("listening to port 8080");
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+  console.log(`listening to port ${port}`);
 });

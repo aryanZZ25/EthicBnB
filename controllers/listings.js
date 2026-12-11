@@ -1,8 +1,21 @@
 const Listing = require("../models/listing");
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 module.exports.index = async (req, res) => {
-  const allListings = await Listing.find({});
-  res.render("./listings/index.ejs", { allListings });
+  const q = (req.query.q || "").trim();
+  const query = {};
+  if (q) {
+    const regex = new RegExp(escapeRegex(q), "i");
+    query.$or = [
+      { title: regex },
+      { location: regex },
+      { country: regex },
+      { description: regex },
+    ];
+  }
+  const allListings = await Listing.find(query).populate("reviews", "rating");
+  res.render("./listings/index.ejs", { allListings, searchQuery: q });
 }
 
 module.exports.renderNewForm = (req, res) => {
@@ -21,11 +34,16 @@ module.exports.showListing = async (req, res) => {
 }
 
 module.exports.createListing = async (req, res , next) => {
-    let url = req.file.path;
-    let filename = req.file.filename;
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
-    newListing.image = { url, filename}
+    if (req.file) {
+      newListing.image = { url: req.file.path, filename: req.file.filename };
+    } else {
+      newListing.image = {
+        url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80",
+        filename: "default_listing"
+      };
+    }
     await newListing.save();
     req.flash("success", "New Listing created");
     res.redirect("/listings");

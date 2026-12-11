@@ -1,52 +1,151 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="row">
-  <div class="col-8 offset-2">
-    <h3 class="mt-4">Create a new listing</h3>
-    <form method="post" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
+<style>
+  .eb-studio-card {
+    max-width: 760px;
+    margin: 2rem auto 0;
+    background: var(--eb-surface);
+    border: 1px solid var(--eb-border);
+    border-radius: var(--eb-radius-lg);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    box-shadow: var(--eb-shadow-sm);
+  }
 
-      <div class="mb-3">
-        <label class="form-label">Title</label>
-        <input name="listing[title]" class="form-control" required>
-        <div class="valid-feedback">Title looks good</div>
-      </div>
+  .eb-dropzone {
+    border: 1.5px dashed var(--eb-sand-deep);
+    border-radius: 16px;
+    background: var(--eb-bg);
+    padding: 1.25rem;
+    text-align: center;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
 
-      <div class="mb-3">
-        <label class="form-label">Description</label>
-        <textarea name="listing[description]" class="form-control" required></textarea>
-        <div class="invalid-feedback">Description should be valid</div>
-      </div>
-      
-      <div class="mb-3">
-        <label class="form-label">Upload Image</label>
-        <input name="listing[image]" class="form-control" type="file">
-      </div>
+  .eb-dropzone:hover {
+    border-color: var(--eb-accent);
+    background: var(--eb-accent-soft);
+  }
 
-      <!-- 🔴 THIS is the missing row -->
-      <div class="row">
-        <div class="mb-3 col-md-4">
-          <label class="form-label">Price</label>
-          <input name="listing[price]"  class="form-control"
-          placeholder="1200" required>
-          <div class="invalid-feedback">Price should be valid</div>
-        </div>
+  .eb-preview-img {
+    max-height: 220px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 0.9rem;
+    border: 1px solid var(--eb-border);
+  }
+</style>
 
-        <div class="mb-3 col-md-8">
-          <label class="form-label">Country</label>
-          <input name="listing[country]" class="form-control"
-          placeholder="India" required>
-          <div class="invalid-feedback">Country should be valid</div>
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Location</label>
-        <input name="listing[location]" class="form-control" required>
-        <div class="invalid-feedback">Location should be valid</div>
-      </div>
-      <br><br>
-      <button class="btn btn-dark add-btn">Add</button>
-      <br><br>
-    </form>
+<div class="eb-studio-card">
+  <div class="mb-4">
+    <span class="badge rounded-pill mb-2" style="background: var(--eb-accent-soft); color: var(--eb-accent); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase;">
+      Host Studio
+    </span>
+    <h1 class="eb-display fw-bold mb-1" style="font-size: 1.9rem;">List your space on EthicBnB</h1>
+    <p class="mb-0" style="color: var(--eb-muted); font-size: 0.92rem;">
+      Share an authentic, thoughtfully hosted place with travelers around the world.
+    </p>
   </div>
+
+  <form method="post" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label for="title" class="eb-label">Property title</label>
+      <input
+        id="title"
+        name="listing[title]"
+        class="form-control eb-input"
+        placeholder="e.g., Sunlit Heritage Loft in Bandra"
+        required
+      />
+      <div class="valid-feedback">Looks inviting!</div>
+      <div class="invalid-feedback">Please provide a title for your listing.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="description" class="eb-label">Description</label>
+      <textarea
+        id="description"
+        name="listing[description]"
+        rows="4"
+        class="form-control eb-input"
+        placeholder="Describe the atmosphere, neighborhood, and what makes this stay special..."
+        required
+      ></textarea>
+      <div class="invalid-feedback">Please write a short description.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="imageUpload" class="eb-label">Cover photograph</label>
+      <div class="eb-dropzone">
+        <i class="fa-regular fa-images mb-2" style="font-size: 1.5rem; color: var(--eb-accent);"></i>
+        <p class="mb-2" style="font-size: 0.86rem; color: var(--eb-muted);">Upload a crisp JPG or PNG photo (hosted on Cloudinary)</p>
+        <input id="imageUpload" name="listing[image]" class="form-control eb-input" type="file" accept="image/*" />
+        <img id="newImagePreview" class="eb-preview-img d-none" alt="Selected listing preview" />
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <label for="price" class="eb-label">Nightly rate (INR)</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background: var(--eb-sand); border: 1.5px solid var(--eb-border); border-right: none; border-radius: 12px 0 0 12px; font-weight: 700;">&#x20B9;</span>
+          <input
+            id="price"
+            name="listing[price]"
+            type="number"
+            min="0"
+            class="form-control eb-input"
+            style="border-radius: 0 12px 12px 0 !important;"
+            placeholder="4500"
+            required
+          />
+          <div class="invalid-feedback">Enter a valid nightly price.</div>
+        </div>
+      </div>
+
+      <div class="col-md-8">
+        <label for="country" class="eb-label">Country</label>
+        <input
+          id="country"
+          name="listing[country]"
+          class="form-control eb-input"
+          placeholder="India"
+          required
+        />
+        <div class="invalid-feedback">Please enter a country.</div>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label for="location" class="eb-label">City / Neighborhood</label>
+      <input
+        id="location"
+        name="listing[location]"
+        class="form-control eb-input"
+        placeholder="Mumbai, Maharashtra"
+        required
+      />
+      <div class="invalid-feedback">Please enter the location.</div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end gap-2 pt-2" style="border-top: 1px solid var(--eb-border);">
+      <a href="/listings" class="eb-btn-outline">Cancel</a>
+      <button type="submit" class="eb-btn-primary">
+        <i class="fa-solid fa-check"></i> Publish Listing
+      </button>
+    </div>
+  </form>
 </div>
+
+<script>
+  document.getElementById('imageUpload')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    const preview = document.getElementById('newImagePreview');
+    if (!file || !preview) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      preview.src = ev.target.result;
+      preview.classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+  });
+</script>

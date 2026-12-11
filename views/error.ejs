@@ -1,7 +1,18 @@
 <% layout("layouts/boilerplate") %>
 
-    <div class="row">
-        <div class="alert alert-danger col-6 offset-3" role="alert">
-            <p><%= message %></p>
-        </div>
-    </div>
+<div class="py-5 my-4 text-center" style="max-width: 540px; margin-inline: auto;">
+  <div class="mb-3" style="width: 68px; height: 68px; border-radius: 20px; background: var(--eb-accent-soft); color: var(--eb-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 1.75rem;">
+    <i class="fa-solid fa-compass-drafting"></i>
+  </div>
+  <p class="text-uppercase fw-semibold mb-1" style="font-size: 0.78rem; letter-spacing: 0.1em; color: var(--eb-accent);">
+    Error <%= typeof status !== 'undefined' ? status : 500 %>
+  </p>
+  <h1 class="eb-display fw-bold mb-2" style="font-size: 2rem;">We couldn't load that page</h1>
+  <p class="mb-4" style="color: var(--eb-muted); font-size: 0.96rem; line-height: 1.6;">
+    <%= message %>
+  </p>
+  <a href="/listings" class="eb-btn-dark">
+    <i class="fa-solid fa-arrow-left"></i>
+    <span>Back to all stays</span>
+  </a>
+</div>

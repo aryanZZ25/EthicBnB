@@ -1,19 +1,131 @@
 <% layout("layouts/boilerplate") %>
 
-    <div class="row mt-3">
-        <h1 class="col-6 offset-3">Login EthicBnB</h1>
-        <div class="col-6 offset-3">
-            <form action="/login" method="post">
-                <div class="mb-3">
-                    <label for="username"class="form-label">Username</label>
-                    <input name="username" id="username" class="form-control" required>
-                </div>
+<style>
+  .eb-auth-shell {
+    max-width: 920px;
+    margin: 2.5rem auto 0;
+    background: var(--eb-surface);
+    border: 1px solid var(--eb-border);
+    border-radius: var(--eb-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--eb-shadow-md);
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+  }
 
-                <div class="mb-3">
-                    <label for="password"class="form-label">password</label>
-                    <input name="password" id="password" type="password" class="form-control" required>
-                </div>
-                <button class="btn btn-success">Login</button>
-            </form>
-        </div>
+  .eb-auth-aside {
+    background:
+      radial-gradient(circle at 85% 18%, rgba(217, 78, 52, 0.25) 0%, transparent 48%),
+      linear-gradient(150deg, #1c1917 0%, #2b2521 100%);
+    color: #fff;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .eb-auth-form-pane {
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .eb-pass-wrap {
+    position: relative;
+  }
+
+  .eb-pass-toggle {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--eb-muted);
+    cursor: pointer;
+    padding: 0.25rem;
+  }
+
+  @media (max-width: 767px) {
+    .eb-auth-shell {
+      grid-template-columns: 1fr;
+      margin-top: 1.5rem;
+    }
+
+    .eb-auth-aside {
+      padding: 1.75rem;
+    }
+  }
+</style>
+
+<div class="eb-auth-shell">
+  <div class="eb-auth-aside">
+    <div>
+      <span class="badge rounded-pill mb-3" style="background: rgba(255,255,255,0.12); color: #f6e7dc; font-weight: 600;">
+        <i class="fa-solid fa-compass me-1"></i> EthicBnB Community
+      </span>
+      <h2 class="eb-display fw-bold mb-2" style="font-size: 1.85rem; line-height: 1.2;">
+        Welcome back to thoughtful travel.
+      </h2>
+      <p class="mb-0" style="color: #cfc7be; font-size: 0.9rem; line-height: 1.6;">
+        Sign in to manage your hosted stays, save favorite retreats, and leave verified guest reviews.
+      </p>
     </div>
+
+    <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+      <div class="d-flex align-items-center gap-2 mb-1" style="font-size: 0.84rem; font-weight: 600; color: #f7c7bc;">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Secure Session Persistence</span>
+      </div>
+      <p class="mb-0" style="font-size: 0.8rem; color: #bfb6ac;">
+        Encrypted credentials &amp; direct host-to-guest transparency.
+      </p>
+    </div>
+  </div>
+
+  <div class="eb-auth-form-pane">
+    <h1 class="eb-display fw-bold mb-1" style="font-size: 1.75rem;">Log in</h1>
+    <p class="mb-4" style="color: var(--eb-muted); font-size: 0.9rem;">
+      Enter your EthicBnB username and password.
+    </p>
+
+    <form action="/login" method="post" novalidate class="needs-validation">
+      <div class="mb-3">
+        <label for="username" class="eb-label">Username</label>
+        <input name="username" id="username" class="form-control eb-input" placeholder="e.g., aryan" required />
+        <div class="invalid-feedback">Please enter your username.</div>
+      </div>
+
+      <div class="mb-4">
+        <label for="password" class="eb-label">Password</label>
+        <div class="eb-pass-wrap">
+          <input name="password" id="password" type="password" class="form-control eb-input" style="padding-right: 2.5rem !important;" placeholder="Enter your password" required />
+          <button type="button" class="eb-pass-toggle" id="toggleLoginPass" aria-label="Toggle password visibility">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback">Please enter your password.</div>
+      </div>
+
+      <button class="eb-btn-primary w-100 mb-3" type="submit">
+        <span>Log in to EthicBnB</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+
+      <p class="text-center mb-0" style="font-size: 0.88rem; color: var(--eb-muted);">
+        New to EthicBnB?
+        <a href="/signup" class="fw-semibold text-decoration-none" style="color: var(--eb-accent);">Create an account</a>
+      </p>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById('toggleLoginPass')?.addEventListener('click', function () {
+    const inp = document.getElementById('password');
+    const icon = this.querySelector('i');
+    const isHidden = inp.type === 'password';
+    inp.type = isHidden ? 'text' : 'password';
+    icon.classList.toggle('fa-eye', !isHidden);
+    icon.classList.toggle('fa-eye-slash', isHidden);
+  });
+</script>
