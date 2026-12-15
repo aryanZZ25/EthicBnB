@@ -1,0 +1,33 @@
+<%
+  const image = listing.image?.url;
+  const place = [listing.location, listing.country].filter(Boolean).join(", ");
+%>
+<article class="stay-card" data-stay
+  data-category="<%= [listing.category, listing.title, listing.description].filter(Boolean).join(' ') %>">
+  <a class="stay-card__link" href="/listings/<%= listing._id %>" data-stay-link>
+    <div class="stay-card__image">
+      <% if (image) { %>
+        <img src="<%= image %>" width="720" height="540" alt="" loading="lazy" decoding="async" data-safe-image>
+      <% } else { %>
+        <span class="image-placeholder">Photo unavailable</span>
+      <% } %>
+    </div>
+    <div class="stay-card__copy">
+      <% if (place) { %><p class="eyebrow"><%= place %></p><% } %>
+      <h3><%= listing.title %></h3>
+      <div class="stay-card__rate">
+        <span>
+          <% if (Number.isFinite(listing.price)) { %>
+            <strong>₹<%= listing.price.toLocaleString("en-IN") %></strong> / night
+            <span class="tax-info" hidden>+18% GST</span>
+          <% } else { %>
+            Rate on request
+          <% } %>
+        </span>
+        <%- include("rating.ejs", { listing }) %>
+      </div>
+      <span class="stay-card__arrow" aria-hidden="true">↗</span>
+    </div>
+  </a>
+  <%- include("save.ejs", { listing }) %>
+</article>

@@ -1,70 +1,23 @@
-<footer class="eb-footer">
-  <div class="container-xl eb-container">
-    <div class="eb-footer-grid">
-      <div>
-        <a class="eb-brand" href="/listings" aria-label="EthicBnB home">
-          <span class="eb-brand-mark" aria-hidden="true"></span>
-          <span class="eb-brand-text">EthicBnB</span>
-        </a>
-        <p class="eb-footer-tagline">
-          Curated residences with clear nightly rates and upfront GST breakdowns before you inquire.
-        </p>
-      </div>
-
-      <div>
-        <h3 class="eb-footer-heading">Discover &amp; Host</h3>
-        <ul class="eb-footer-list">
-          <li><a href="/listings">Explore stays</a></li>
-          <li><a href="/listings/new">List your home</a></li>
-          <% if (typeof currUser === 'undefined' || !currUser) { %>
-            <li><a href="/login">Log in</a></li>
-            <li><a href="/signup">Create account</a></li>
-          <% } else { %>
-            <li><a href="/logout">Log out (<%= currUser.username %>)</a></li>
-          <% } %>
-        </ul>
-      </div>
-
-      <div>
-        <h3 class="eb-footer-heading">Trust &amp; Policies</h3>
-        <ul class="eb-footer-list">
-          <li><button type="button" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</button></li>
-          <li><button type="button" data-bs-toggle="modal" data-bs-target="#termsModal">Terms of Use</button></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="eb-footer-bottom">
-      <span>&copy; <%= new Date().getFullYear() %> EthicBnB</span>
-      <span>Prices displayed in INR with transparent 18% GST calculation</span>
+<footer class="site-footer">
+  <div class="shell site-footer__inner">
+    <a class="footer-wordmark" href="/listings">EthicBnB</a>
+    <nav aria-label="Explore EthicBnB">
+      <a href="/listings#stays" data-trip-link>Explore stays</a>
+      <a href="/listings#plan" data-trip-link>Plan your trip</a>
+      <a href="/listings?saved=1#stays" data-saved-link hidden>Saved stays</a>
+    </nav>
+    <nav aria-label="Hosting and account">
+      <a href="/listings/new">Become a host</a>
+      <% if (currUser) { %>
+        <a href="/logout">Log out</a>
+      <% } else { %>
+        <a href="/login">Log in</a>
+        <a href="/signup">Sign up</a>
+      <% } %>
+    </nav>
+    <div class="footer-base">
+      <small>&copy; <%= new Date().getFullYear() %> EthicBnB Private Limited</small>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>
-
-<div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content eb-modal-content">
-      <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title eb-serif fw-semibold fs-4" id="privacyModalLabel">Privacy Policy</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body" style="color: var(--eb-muted); font-size: var(--eb-text-sm); line-height: 1.65;">
-        EthicBnB stores only the account, listing, and review details needed to operate stays and sessions securely. Passwords are salted and hashed, and listing photographs are served via Cloudinary.
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content eb-modal-content">
-      <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title eb-serif fw-semibold fs-4" id="termsModalLabel">Terms of Use</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body" style="color: var(--eb-muted); font-size: var(--eb-text-sm); line-height: 1.65;">
-        Hosts are responsible for accurate property details and transparent nightly pricing. Guests and hosts agree to respectful communication and honest reviews.
-      </div>
-    </div>
-  </div>
-</div>

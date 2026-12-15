@@ -1,271 +1,293 @@
-(() => {
-  'use strict';
+"use strict";
 
-  const THEME_KEY = 'ethicbnb_theme';
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(window.location.search);
 
-  // ---------- 1. Sticky Navbar Scroll State ----------
-  const navbar = document.getElementById('ebNavbar');
-  if (navbar) {
-    const syncNavbarScroll = () => {
-      navbar.classList.toggle('is-scrolled', window.scrollY > 12);
-    };
-    syncNavbarScroll();
-    window.addEventListener('scroll', syncNavbarScroll, { passive: true });
+const upload = document.querySelector("#listing-image");
+if (upload) {
+  const preview = document.querySelector("[data-preview]");
+  const original = preview.getAttribute("src");
+  let objectUrl;
+  upload.addEventListener("change", () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    const file = upload.files[0];
+    objectUrl = file ? URL.createObjectURL(file) : null;
+    const source = objectUrl || original;
+    preview.parentElement.hidden = !source;
+    if (source) preview.src = source;
+    else preview.removeAttribute("src");
+  });
+  preview.addEventListener("error", () => {
+    preview.parentElement.hidden = true;
+  });
+}
+
+function dateString(date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return [date.getFullYear(), month, day].join("-");
+}
+
+function readTrip() {
+  const trip = new URLSearchParams();
+  const checkIn = params.get("checkIn");
+  const checkOut = params.get("checkOut");
+  const guests = params.get("guests");
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const overnight = (Date.parse(checkOut) - Date.parse(checkIn)) / 86400000;
+  if (datePattern.test(checkIn) && datePattern.test(checkOut) && overnight > 0) {
+    trip.set("checkIn", checkIn);
+    trip.set("checkOut", checkOut);
   }
+  if (/^[1-8]$/.test(guests)) trip.set("guests", guests);
+  return { trip, nights: trip.has("checkIn") ? overnight : 0 };
+}
+const { trip, nights } = readTrip();
 
-  // ---------- 2. Dark Mode Toggle + OS Sync ----------
-  const themeBtn = document.getElementById('themeToggleBtn');
-  const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
-
-  const syncThemeUI = (theme) => {
-    document.documentElement.dataset.theme = theme;
-    if (!themeBtn) return;
-    const isDark = theme === 'dark';
-    themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-    const icon = themeBtn.querySelector('i');
-    if (icon) {
-      icon.classList.toggle('fa-sun', isDark);
-      icon.classList.toggle('fa-moon', !isDark);
+for (const button of document.querySelectorAll("[data-dismiss-alert]")) {
+  button.addEventListener("click", () => {
+    const region = button.closest(".site-alerts");
+    button.closest(".alert").remove();
+    const nextAlert = region.querySelector("[data-dismiss-alert]");
+    if (nextAlert) nextAlert.focus();
+    else {
+      region.remove();
+      document.querySelector("#main-content").focus({ preventScroll: true });
     }
-  };
-
-  const getActiveTheme = () => {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch {}
-    return mediaDark.matches ? 'dark' : 'light';
-  };
-
-  syncThemeUI(getActiveTheme());
-
-  themeBtn?.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem(THEME_KEY, next); } catch {}
-    syncThemeUI(next);
   });
+}
 
-  mediaDark.addEventListener?.('change', (e) => {
-    try {
-      if (!localStorage.getItem(THEME_KEY)) {
-        syncThemeUI(e.matches ? 'dark' : 'light');
-      }
-    } catch {}
-  });
+function resultsQuery() {
+  const query = new URLSearchParams(trip);
+  for (const name of ["q", "category", "saved"]) {
+    if (params.get(name)) query.set(name, params.get(name));
+  }
+  return query.toString();
+}
 
-  // ---------- 3. Toast Notifications ----------
-  window.ebShowToast = (message, variant = 'info') => {
-    const region = document.getElementById('ebToastRegion');
-    if (!region || !message) return;
+for (const link of document.querySelectorAll("[data-trip-link], [data-return-link], [data-saved-link]")) {
+  const url = new URL(link.href);
+  if (link.hasAttribute("data-return-link")) {
+    url.search = resultsQuery();
+  } else {
+    for (const [key, value] of trip) url.searchParams.set(key, value);
+  }
+  link.href = url.href;
+}
 
-    const item = document.createElement('div');
-    item.className = `eb-toast-item eb-toast-item--${variant}`;
-    item.setAttribute('role', variant === 'error' ? 'alert' : 'status');
+const booking = document.querySelector("[data-booking]");
+if (booking) {
+  booking.elements.q.value = params.get("q") || "";
+  const { checkIn, checkOut, guests } = booking.elements;
+  checkIn.min = dateString(new Date());
+  checkIn.value = trip.get("checkIn") || "";
+  checkOut.value = trip.get("checkOut") || "";
+  guests.value = trip.get("guests") || "2";
 
-    const iconClass =
-      variant === 'success' ? 'fa-circle-check' :
-      variant === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
-
-    const icon = document.createElement('i');
-    icon.className = `fa-solid ${iconClass}`;
-    icon.setAttribute('aria-hidden', 'true');
-
-    const text = document.createElement('span');
-    text.textContent = message;
-
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'eb-toast-close';
-    closeBtn.setAttribute('aria-label', 'Dismiss notification');
-    closeBtn.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-
-    item.append(icon, text, closeBtn);
-    region.appendChild(item);
-
-    requestAnimationFrame(() => item.classList.add('is-visible'));
-
-    const dismiss = () => {
-      item.classList.remove('is-visible');
-      setTimeout(() => item.remove(), prefersReducedMotion ? 0 : 220);
-    };
-
-    const timer = setTimeout(dismiss, variant === 'error' ? 4500 : 3000);
-    closeBtn.addEventListener('click', () => {
-      clearTimeout(timer);
-      dismiss();
-    });
+  const updateDates = () => {
+    const earliest = new Date();
+    if (checkIn.value) {
+      const [year, month, day] = checkIn.value.split("-").map(Number);
+      earliest.setFullYear(year, month - 1, day + 1);
+    }
+    checkOut.min = dateString(earliest);
+    checkIn.required = Boolean(checkOut.value);
+    checkOut.required = Boolean(checkIn.value);
   };
 
-  const flashNode = document.getElementById('ebFlashData');
-  if (flashNode) {
-    const okMsg = flashNode.dataset.success;
-    const errMsg = flashNode.dataset.error;
-    if (okMsg) window.ebShowToast(okMsg, 'success');
-    if (errMsg) window.ebShowToast(errMsg, 'error');
+  booking.addEventListener("input", updateDates);
+  booking.addEventListener("change", updateDates);
+  updateDates();
+}
+
+const tripEstimate = document.querySelector("[data-trip-estimate]");
+if (tripEstimate && trip.size) {
+  const rate = Number(tripEstimate.dataset.tripEstimate);
+  const guests = trip.get("guests");
+  const stay = nights ? String(nights) + " " + (nights === 1 ? "night" : "nights") : "";
+  const guestCount = guests ? guests + " " + (guests === "1" ? "guest" : "guests") : "";
+  if (nights && Number.isFinite(rate)) {
+    const total = Math.round(rate * 1.18 * nights).toLocaleString("en-IN");
+    tripEstimate.textContent = [stay, guestCount].filter(Boolean).join(" · ") + " · ₹" + total + " estimated incl. GST";
+  } else {
+    tripEstimate.textContent = [stay, guestCount].filter(Boolean).join(" · ");
+  }
+  tripEstimate.hidden = false;
+}
+
+const menu = document.querySelector(".mobile-menu");
+if (menu) {
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (menu.open && (!menu.contains(event.target) || event.target.closest("a"))) {
+      menu.open = false;
+    }
+  });
+}
+const savedOnly = params.get("saved") === "1";
+const saveButtons = document.querySelectorAll("[data-save]");
+const saveStatus = document.querySelector("[data-save-status]");
+const storageKey = "ethicbnb_wishlist";
+let statusTimeout;
+
+function readSaved() {
+  try {
+    const values = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    return new Set(Array.isArray(values) ? values : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function refreshSaved() {
+  const saved = readSaved();
+  for (const button of saveButtons) {
+    button.hidden = false;
+    button.setAttribute("aria-pressed", String(saved.has(button.dataset.save)));
+  }
+  document.dispatchEvent(new Event("savedchange"));
+}
+
+function notifySaved(message) {
+  clearTimeout(statusTimeout);
+  saveStatus.textContent = message;
+  statusTimeout = setTimeout(() => { saveStatus.textContent = ""; }, 2500);
+}
+
+for (const link of document.querySelectorAll("[data-saved-link]")) link.hidden = false;
+for (const button of saveButtons) {
+  button.addEventListener("click", () => {
+    const saved = readSaved();
+    const id = button.dataset.save;
+    const removing = saved.delete(id);
+    if (!removing) saved.add(id);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...saved]));
+    } catch {
+      notifySaved("Browser storage is unavailable. This change couldn’t be saved.");
+      return;
+    }
+    refreshSaved();
+    notifySaved(removing ? "Removed from saved stays" : "Saved on this device");
+    if (button.closest("[data-stay]")?.hidden) {
+      const target = document.querySelector("[data-stay]:not([hidden]) [data-save]") || document.querySelector("[data-category-filter]");
+      target.focus();
+    }
+  });
+}
+window.addEventListener("storage", (event) => {
+  if (event.key === storageKey || event.key === null) refreshSaved();
+});
+window.addEventListener("pageshow", refreshSaved);
+refreshSaved();
+
+const stays = document.querySelector("[data-stays]");
+if (stays) {
+  const categoryPatterns = {
+    rooms: /\b(room|suite|apartment|loft|studio|hotel)s?\b/i,
+    cities: /\b(city|cities|urban|downtown|penthouse)\b/i,
+    mountains: /\b(mountain|alpine|cabin|ski)s?\b/i,
+    castles: /\b(castle|palace|chateau|château)s?\b/i,
+    pools: /\b(pool|pools)\b/i,
+    camping: /\b(camp|camping|glamping|tent|tents|yurt|yurts)\b/i,
+    farms: /\b(farm|farms|farmhouse|farmhouses|ranch|ranches|vineyard|vineyards)\b/i,
+    arctic: /\b(arctic|polar|igloo|igloos|tundra)\b/i,
+  };
+  const cards = Array.from(stays.querySelectorAll("[data-stay]"));
+  const buttons = Array.from(stays.querySelectorAll("[data-category-filter]"));
+  const resultInfo = stays.querySelector("[data-results-info]");
+  const status = stays.querySelector("[data-results-status]");
+  const clear = stays.querySelector("[data-clear-filters]");
+  const empty = stays.querySelector("[data-empty-stays]");
+  const countLabel = stays.querySelector("[data-collection-count]");
+  const emptyText = empty.textContent;
+  if (savedOnly) {
+    stays.querySelector("#stays-title").textContent = "Saved stays";
+    if (countLabel) countLabel.textContent = "On this device";
+  }
+  const taxSwitch = stays.querySelector("#switchCheckDefault");
+  const taxLabels = stays.querySelectorAll(".tax-info");
+
+  function filterStays() {
+    const query = (params.get("q") || "").trim().slice(0, 100);
+    const category = params.get("category") || "all";
+    const expression = Object.hasOwn(categoryPatterns, category) ? categoryPatterns[category] : null;
+    const filtersActive = Boolean(query || expression);
+    const search = resultsQuery();
+    let count = 0;
+
+    for (const card of cards) {
+      const link = card.querySelector("[data-stay-link]");
+      link.search = search;
+      const matchesSaved = !savedOnly || card.querySelector("[data-save]").getAttribute("aria-pressed") === "true";
+      card.hidden = !matchesSaved || (expression !== null && !expression.test(card.dataset.category));
+      if (!card.hidden) count++;
+    }
+
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.categoryFilter === (expression ? category : "all")));
+    }
+
+    stays.classList.toggle("is-browsing", !savedOnly && !filtersActive);
+    if (countLabel) countLabel.hidden = filtersActive;
+    resultInfo.hidden = !filtersActive;
+    const subject = query ? ' for “' + query + '”' : "";
+    status.textContent = count + (count === 1 ? " stay" : " stays") + subject;
+    empty.hidden = count > 0;
+    empty.textContent = savedOnly && !filtersActive ? "Use the heart on a stay to save it on this device." : emptyText;
+    stays.querySelector("[data-browse-all]").hidden = !savedOnly || filtersActive || count > 0;
   }
 
-  // ---------- 4. Inline Form Validation & Submit Loading State ----------
-  const setButtonLoading = (form, loading) => {
-    if (!form.classList.contains('js-loading-form')) return;
-    form.querySelectorAll('button[type="submit"]').forEach(btn => {
-      const label = btn.querySelector('.eb-btn-label');
-      if (loading) {
-        if (label && !btn.dataset.originalText) {
-          btn.dataset.originalText = label.textContent;
-        }
-        if (label && btn.dataset.loadingText) {
-          label.textContent = btn.dataset.loadingText;
-        }
-        btn.classList.add('is-loading');
-        btn.disabled = true;
-      } else {
-        if (label && btn.dataset.originalText) {
-          label.textContent = btn.dataset.originalText;
-        }
-        btn.classList.remove('is-loading');
-        btn.disabled = false;
-      }
-    });
-  };
-
-  document.querySelectorAll('.needs-validation').forEach(form => {
-    form.querySelectorAll('input, textarea, select').forEach(field => {
-      const syncField = () => {
-        const wrap = field.closest('.eb-float-field');
-        if (!wrap) return;
-        if (field.validity.valid) {
-          wrap.classList.remove('has-error');
-        } else if (field.dataset.touched === 'true') {
-          wrap.classList.add('has-error');
-        }
-      };
-      field.addEventListener('blur', () => {
-        field.dataset.touched = 'true';
-        syncField();
-      });
-      field.addEventListener('input', syncField);
-    });
-
-    form.addEventListener('submit', event => {
-      if (!form.checkValidity()) {
-        event.preventDefault();
-        event.stopPropagation();
-        form.classList.add('was-validated');
-        const firstInvalid = form.querySelector(':invalid');
-        firstInvalid?.focus();
-        return;
-      }
-      form.classList.add('was-validated');
-      setButtonLoading(form, true);
-    }, false);
-  });
-
-  // ---------- 5. Password Visibility Toggle ----------
-  document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.dataset.togglePass;
-      const inp = document.getElementById(targetId);
-      const icon = btn.querySelector('i');
-      if (!inp || !icon) return;
-      const isHidden = inp.type === 'password';
-      inp.type = isHidden ? 'text' : 'password';
-      icon.classList.toggle('fa-eye', !isHidden);
-      icon.classList.toggle('fa-eye-slash', isHidden);
-    });
-  });
-
-  // ---------- 6. Drag-and-Drop Image Preview ----------
-  document.querySelectorAll('[data-dropzone]').forEach(zone => {
-    const input = zone.querySelector('.eb-dropzone-input');
-    const preview = zone.querySelector('.eb-dropzone-preview');
-    const meta = zone.querySelector('[data-dropzone-meta]');
-    const nameEl = zone.querySelector('[data-dropzone-name]');
-    const clearBtn = zone.querySelector('[data-dropzone-clear]');
-    const defaultPreview = zone.dataset.defaultPreview || '';
-
-    const formatBytes = (bytes) => {
-      if (!bytes) return '';
-      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-    };
-
-    const showFile = (file) => {
-      if (!file || !file.type.startsWith('image/')) {
-        window.ebShowToast('Please choose an image file (PNG or JPG)', 'error');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        if (preview) {
-          preview.src = ev.target.result;
-          preview.classList.remove('d-none');
-        }
-        if (nameEl) nameEl.textContent = `${file.name} (${formatBytes(file.size)})`;
-        meta?.classList.remove('d-none');
-      };
-      reader.readAsDataURL(file);
-    };
-
-    input?.addEventListener('change', () => {
-      if (input.files?.[0]) showFile(input.files[0]);
-    });
-
-    ['dragenter', 'dragover'].forEach(evt => {
-      zone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        zone.classList.add('is-dragover');
-      });
-    });
-    ['dragleave', 'drop'].forEach(evt => {
-      zone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        zone.classList.remove('is-dragover');
-      });
-    });
-
-    zone.addEventListener('drop', (e) => {
-      const file = e.dataTransfer?.files?.[0];
-      if (!file || !input) return;
-      try {
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        input.files = dt.files;
-      } catch {}
-      showFile(file);
-    });
-
-    clearBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (input) input.value = '';
-      if (defaultPreview && preview) {
-        preview.src = defaultPreview;
-      } else if (preview) {
-        preview.src = '';
-        preview.classList.add('d-none');
-      }
-      meta?.classList.add('d-none');
-    });
-  });
-
-  // ---------- 7. Subtle Route Fade & bfcache Reset ----------
-  if (!prefersReducedMotion) {
-    document.addEventListener('click', (e) => {
-      const link = e.target.closest('a[href]');
-      if (!link) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
-      if (link.target === '_blank' || link.hasAttribute('download')) return;
-      const href = link.getAttribute('href');
-      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-      if (link.origin !== window.location.origin) return;
-      document.body.classList.add('is-navigating');
+  function updateQuery() {
+    const url = new URL(window.location.href);
+    url.search = params.toString();
+    window.history.replaceState(window.history.state, "", url);
+    filterStays();
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      if (button.dataset.categoryFilter === "all") params.delete("category");
+      else params.set("category", button.dataset.categoryFilter);
+      updateQuery();
     });
   }
-
-  window.addEventListener('pageshow', () => {
-    document.body.classList.remove('is-navigating');
-    document.querySelectorAll('.js-loading-form').forEach(form => setButtonLoading(form, false));
+  clear.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (params.get("q")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("q");
+      url.searchParams.delete("category");
+      url.hash = "stays";
+      window.location.assign(url);
+      return;
+    }
+    params.delete("q");
+    params.delete("category");
+    if (booking) booking.elements.q.value = "";
+    updateQuery();
+    buttons[0].focus({ preventScroll: true });
   });
-})();
+  function toggleTaxes() {
+    for (const tax of taxLabels) tax.hidden = !taxSwitch.checked;
+  }
+  taxSwitch.addEventListener("change", toggleTaxes);
+  toggleTaxes();
+
+  if (savedOnly) document.addEventListener("savedchange", filterStays);
+  filterStays();
+}
+
+for (const img of document.querySelectorAll("[data-safe-image]")) {
+  const showPlaceholder = () => {
+    const placeholder = document.createElement("span");
+    placeholder.className = "image-placeholder";
+    placeholder.textContent = "Photo unavailable";
+    img.replaceWith(placeholder);
+  };
+  if (img.complete && img.naturalWidth === 0) showPlaceholder();
+  else img.addEventListener("error", showPlaceholder, { once: true });
+}

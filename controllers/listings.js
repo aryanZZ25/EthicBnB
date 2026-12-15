@@ -58,9 +58,7 @@ module.exports.editListing = async (req, res) => {
      return res.redirect("/listings");
   }
 
-  let originalImageUrl = listing.image.url;
-  originalImageUrl= originalImageUrl.replace("/upload", "/upload/h_300/w_250")
-  res.render("listings/edit.ejs", { listing , originalImageUrl});
+  res.render("listings/edit.ejs", { listing });
 }
 
 module.exports.updateListing = async (req, res) => {

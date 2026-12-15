@@ -1,0 +1,26 @@
+<form id="plan" class="booking-bar" action="/listings#stays" method="get" aria-label="Plan your stay" aria-describedby="booking-note" data-booking>
+  <label class="booking-field destination-field">
+    <span>Destination</span>
+    <input type="search" name="q" placeholder="Where to?" maxlength="100">
+  </label>
+  <label class="booking-field">
+    <span>Check-in</span>
+    <input type="date" name="checkIn" aria-label="Check-in date">
+  </label>
+  <label class="booking-field">
+    <span>Check-out</span>
+    <input type="date" name="checkOut" aria-label="Check-out date">
+  </label>
+  <label class="booking-field booking-field--guests">
+    <span>Guests</span>
+    <select name="guests" aria-label="Number of guests">
+      <% for (let guests = 1; guests <= 8; guests++) { %>
+        <option value="<%= guests %>"<%= guests === 2 ? " selected" : "" %>><%= guests %> <%= guests === 1 ? "guest" : "guests" %></option>
+      <% } %>
+    </select>
+  </label>
+  <button class="search-submit" type="submit">
+    Search stays <span aria-hidden="true">↗</span>
+  </button>
+</form>
+<p id="booking-note" class="booking-note">Confirm availability with the host.</p>

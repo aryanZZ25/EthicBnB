@@ -1,0 +1,46 @@
+<%
+  const editing = Boolean(listing);
+  const back = editing ? "/listings/" + listing._id : "/listings";
+  const action = editing ? back + "?_method=PUT" : "/listings";
+  const image = listing?.image?.url;
+%>
+<section class="editor" aria-labelledby="listing-heading">
+  <header>
+    <a href="<%= back %>" class="back-link">← <%= editing ? "Back to stay" : "All stays" %></a>
+    <h1 id="listing-heading"><%= editing ? "Edit your" : "Create a" %> <em>listing</em></h1>
+    <figure class="editor-preview" <%= image ? "" : "hidden" %>>
+      <img <% if (image) { %>src="<%= image %>"<% } %> alt="Listing photo preview" data-preview>
+      <figcaption>Cover photo</figcaption>
+    </figure>
+  </header>
+  <form method="post" action="<%= action %>" enctype="multipart/form-data">
+    <fieldset>
+      <legend>About the stay</legend>
+      <label for="listing-title" class="form-label">Property name</label>
+      <input name="listing[title]" id="listing-title" value="<%= listing?.title %>" class="form-control" required>
+      <label for="listing-description" class="form-label">Description</label>
+      <textarea name="listing[description]" id="listing-description" class="form-control" rows="4" required><%= listing?.description %></textarea>
+      <label for="listing-image" class="form-label"><%= image ? "Replace cover photo (optional)" : "Cover photo (optional)" %></label>
+      <input name="listing[image]" id="listing-image" type="file" class="form-control" accept="image/jpeg,image/png">
+    </fieldset>
+    <fieldset>
+      <legend>Location and price</legend>
+      <div class="location-fields">
+        <div>
+          <label for="listing-location" class="form-label">Town or city</label>
+          <input name="listing[location]" id="listing-location" value="<%= listing?.location %>" class="form-control" required>
+        </div>
+        <div>
+          <label for="listing-country" class="form-label">Country</label>
+          <input name="listing[country]" id="listing-country" value="<%= listing?.country %>" class="form-control" required>
+        </div>
+      </div>
+      <label for="listing-price" class="form-label">Nightly rate in ₹ before GST</label>
+      <input type="number" min="0" step="any" name="listing[price]" id="listing-price" value="<%= listing?.price %>" class="form-control" required>
+    </fieldset>
+    <div class="editor-actions">
+      <button type="submit" class="action"><%= editing ? "Save changes" : "Publish listing" %> <span aria-hidden="true">↗</span></button>
+      <a href="<%= back %>">Cancel</a>
+    </div>
+  </form>
+</section>

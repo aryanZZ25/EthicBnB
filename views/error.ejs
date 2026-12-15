@@ -1,20 +1,9 @@
-<% layout("layouts/boilerplate") %>
-
 <%
-  const code = typeof status !== 'undefined' ? Number(status) : 500;
-  const isNotFound = code === 404;
+  layout("layouts/boilerplate");
+  block("pageTitle").append("Something went wrong");
 %>
-
-<div class="eb-error-shell">
-  <div class="eb-error-code"><%= code %></div>
-  <h1 class="eb-serif fw-semibold mb-2" style="font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.3rem); line-height: 1.12;">
-    <%= isNotFound ? 'Residence not found' : 'Something went wrong' %>
-  </h1>
-  <p class="mb-4" style="color: var(--eb-muted); font-size: var(--eb-text-sm); line-height: 1.65;">
-    <%= isNotFound ? 'The page or stay you are looking for may have moved or been removed.' : message %>
-  </p>
-  <div class="d-flex justify-content-center flex-wrap gap-2">
-    <a href="/listings" class="eb-btn-dark">Explore stays</a>
-    <button type="button" class="eb-btn-outline" onclick="window.history.back()">Go back</button>
-  </div>
-</div>
+<section class="error-page" aria-labelledby="error-title">
+  <h1 id="error-title">Something went <em>wrong</em></h1>
+  <p role="alert"><%= message %></p>
+  <a class="action" href="/listings">Back to stays <span aria-hidden="true">↗</span></a>
+</section>

@@ -1,0 +1,11 @@
+<%
+  const reviews = listing.reviews || [];
+  const scores = reviews.map(review => review.rating).filter(score => Number.isFinite(score) && score >= 1 && score <= 5);
+  const average = scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null;
+%>
+<span class="review-total">
+  <% if (average) { %>
+    <span class="score"><span aria-hidden="true">★</span> <%= average.toFixed(1) %><span class="visually-hidden"> out of 5</span></span>
+  <% } %>
+  <%= reviews.length ? reviews.length + (reviews.length === 1 ? " review" : " reviews") : "No reviews yet" %>
+</span>

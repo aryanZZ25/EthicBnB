@@ -1,0 +1,26 @@
+<section class="account" aria-labelledby="account-title">
+  <div class="account-form">
+    <h1 id="account-title"><%= signup ? "Create an" : "Welcome" %> <em><%= signup ? "account" : "back" %></em></h1>
+    <form action="<%= signup ? '/signup' : '/login' %>" method="post">
+      <label for="username" class="form-label">Username</label>
+      <input name="username" id="username" class="form-control" autocomplete="username" required>
+      <% if (signup) { %>
+        <label for="email" class="form-label">Email</label>
+        <input name="email" id="email" type="email" class="form-control" autocomplete="email" required>
+      <% } %>
+      <label for="password" class="form-label">Password</label>
+      <input name="password" id="password" type="password" class="form-control"
+        autocomplete="<%= signup ? 'new-password' : 'current-password' %>" required>
+      <button class="action" type="submit"><%= signup ? "Sign up" : "Log in" %> <span aria-hidden="true">↗</span></button>
+    </form>
+    <% if (signup) { %>
+      <p>Already have an account? <a href="/login">Log in</a></p>
+    <% } else { %>
+      <p>New to EthicBnB? <a href="/signup">Create an account</a></p>
+    <% } %>
+  </div>
+  <picture>
+    <source media="(max-width: 700px)" srcset="/images/retreat-hero.webp">
+    <img src="/images/retreat-hero-mobile.webp" alt="" width="768" height="960">
+  </picture>
+</section>
