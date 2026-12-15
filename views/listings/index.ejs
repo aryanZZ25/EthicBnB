@@ -1,4 +1,4 @@
-<% layout("layouts/boilerplate") %>
+<% layout("layouts/boilerplate"); block("retreatCollection").append("true"); %>
 
 <%
   const optimizeImg = (rawUrl, width) => {
@@ -17,22 +17,31 @@
 %>
 
 <!-- Editorial Hero & Search -->
-<section class="eb-hero" aria-labelledby="heroHeading">
+<section class="eb-hero retreat-hero" aria-labelledby="heroHeading">
+  <picture class="retreat-hero-media" aria-hidden="true">
+    <source media="(max-width: 700px)" srcset="/images/retreat-hero-mobile.webp" width="768" height="960">
+    <img src="/images/retreat-hero.webp" alt="" width="1536" height="864" fetchpriority="high" decoding="async">
+  </picture>
   <div class="eb-hero-inner">
-    <p class="eb-hero-eyebrow">EthicBnB &middot; Transparent Stays</p>
+    <div class="retreat-hero-copy">
+    <p class="eb-hero-eyebrow">The EthicBnB collection</p>
     <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
       <h1 class="eb-hero-title" id="heroHeading">Stays for &ldquo;<%= searchQuery %>&rdquo;</h1>
       <p class="eb-hero-sub">
         Showing residences matching your search, with full nightly and GST pricing upfront.
       </p>
     <% } else { %>
-      <h1 class="eb-hero-title" id="heroHeading">Thoughtful stays, priced transparently.</h1>
+      <h1 class="eb-hero-title" id="heroHeading" aria-label="Somewhere worth slowing down.">
+        <span class="retreat-line" aria-hidden="true"><span>Somewhere worth</span></span>
+        <span class="retreat-line" aria-hidden="true"><em>slowing down.</em></span>
+      </h1>
       <p class="eb-hero-sub">
-        Curated residences and quiet retreats around the world&mdash;explore nightly rates with GST clarity before you inquire.
+        Find a place that feels like a getaway, from coastal hideaways to mountain retreats.
       </p>
     <% } %>
 
-    <form class="eb-hero-search" id="heroSearchForm" role="search" action="/listings" method="GET">
+    </div>
+    <form class="eb-hero-search glass glass--dark glass--refract" id="heroSearchForm" role="search" data-glint action="/listings" method="GET">
       <div class="eb-search-field eb-search-field--where">
         <label class="eb-field-label" for="heroWhereInput">Destination</label>
         <input
@@ -98,11 +107,12 @@
         <span>Search</span>
       </button>
     </form>
+    <span class="retreat-image-credit">[PLACEHOLDER] Illustrative image</span>
   </div>
 </section>
 
 <!-- Category Filter Scroller & Toolbar -->
-<div class="eb-category-bar">
+<div class="eb-category-bar" id="retreat-stays">
   <div class="eb-chip-wrap" id="chipWrap">
     <div class="eb-filters" id="filters" role="tablist" aria-label="Stay categories">
       <span class="eb-chip-indicator" id="chipIndicator" aria-hidden="true"></span>
@@ -172,7 +182,7 @@
 <div class="eb-section-intro">
   <div>
     <h2 class="eb-section-title" id="sectionHeading">
-      <%= (typeof searchQuery !== 'undefined' && searchQuery) ? 'Matching Residences' : 'Curated Collection' %>
+      <%= (typeof searchQuery !== 'undefined' && searchQuery) ? 'Matching Residences' : 'Rooms & suites' %>
     </h2>
   </div>
   <div class="d-flex align-items-center gap-3">
@@ -310,6 +320,23 @@
   </p>
   <button type="button" class="eb-btn-outline" id="resetFiltersBtn">Reset filters</button>
 </div>
+
+<% const galleryStays = allListings.filter(listing => listing.image?.url).slice(0, 4); %>
+<% if (galleryStays.length) { %>
+<section class="retreat-gallery" aria-labelledby="retreat-gallery-title">
+  <h2 class="eb-section-title" id="retreat-gallery-title">In <em>pictures.</em></h2>
+  <div class="retreat-gallery-grid">
+    <% for (const listing of galleryStays) { %>
+      <figure><a href="/listings/<%= listing._id %>" data-retreat-photo="<%= optimizeImg(listing.image.url, 1440) %>" data-retreat-title="<%= listing.title %>"><img src="<%= optimizeImg(listing.image.url, 850) %>" alt="<%= listing.title %>" width="850" height="600" loading="lazy" decoding="async"></a><figcaption><%= listing.title %></figcaption></figure>
+    <% } %>
+  </div>
+  <dialog class="retreat-photo-dialog glass glass--dark" id="retreat-photo-dialog" aria-labelledby="retreat-photo-title" data-lenis-prevent>
+    <form method="dialog"><button type="submit" aria-label="Close photo">×</button></form>
+    <figure><img alt="" width="1440" height="850"><figcaption id="retreat-photo-title"></figcaption></figure>
+    <a href="/listings" class="retreat-photo-link">Explore this stay ↗</a>
+  </dialog>
+</section>
+<% } %>
 
 <script>
   (() => {

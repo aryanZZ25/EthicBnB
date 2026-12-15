@@ -34,6 +34,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
+app.use("/vendor/bootstrap", express.static(path.join(__dirname, "node_modules/bootstrap/dist")));
+app.use("/vendor/dm-sans", express.static(path.join(__dirname, "node_modules/@fontsource-variable/dm-sans")));
+app.use("/vendor/instrument-serif", express.static(path.join(__dirname, "node_modules/@fontsource/instrument-serif")));
+app.use("/vendor/lenis", express.static(path.join(__dirname, "node_modules/lenis/dist")));
+app.use("/vendor/gsap", express.static(path.join(__dirname, "node_modules/gsap/dist")));
 
 async function main() {
   await mongoose.connect(dbUrl);
